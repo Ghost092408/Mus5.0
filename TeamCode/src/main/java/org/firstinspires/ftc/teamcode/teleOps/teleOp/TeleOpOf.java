@@ -10,11 +10,13 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.button.GamepadButton;
+import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 
+import org.firstinspires.ftc.teamcode.commands.GetFlower;
 import org.firstinspires.ftc.teamcode.commands.Launch;
 import org.firstinspires.ftc.teamcode.commands.Spit;
 import org.firstinspires.ftc.teamcode.commands.Suck;
@@ -22,6 +24,7 @@ import org.firstinspires.ftc.teamcode.commands.TurnToHive;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 
 @TeleOp (name = "TeleOpOf")
@@ -45,22 +48,24 @@ public class TeleOpOf extends OpMode {
       TurretSubsystem turret;
       IntakeSubsystem intake;
       LocalisationSubsystem localisation;
+//      LopataSubsystem lopata;
       
       {
          intake = new IntakeSubsystem(hardwareMap);
          turret = new TurretSubsystem(hardwareMap);
          localisation = new LocalisationSubsystem(hardwareMap);
+//         lopata = new LopataSubsystem(hardwareMap);
       }
       
       //buttoane
-     new GamepadButton(gamepad, GamepadKeys.Button.CROSS)
-        .toggleWhenPressed( new Suck(intake) );
+      new GamepadButton(gamepad, GamepadKeys.Button.CROSS)
+         .toggleWhenPressed( new Suck(intake) );
       new GamepadButton(gamepad, GamepadKeys.Button.CIRCLE)
          .toggleWhenPressed( new Spit(intake) );
-     new GamepadButton(gamepad, GamepadKeys.Button.DPAD_UP)
-        .toggleWhenPressed( new Launch(turret, intake, localisation) );
-     new GamepadButton(gamepad, GamepadKeys.Button.TOUCHPAD)
-        .toggleWhenPressed( new TurnToHive(follower, localisation) );
+//      new GamepadButton(gamepad, GamepadKeys.Button.DPAD_DOWN)
+//         .toggleWhenPressed( new GetFlower(lopata) );
+      new GamepadButton(gamepad, GamepadKeys.Button.RIGHT_BUMPER)
+         .toggleWhenPressed( new Launch(turret, intake, localisation, follower) );
    }
    
    @Override
@@ -72,14 +77,13 @@ public class TeleOpOf extends OpMode {
       
       CommandScheduler.getInstance().run();
       
-      //miscare - field centric
-      DrivePowers powers = ManualDrive.fieldCentric(
+      //miscare
+      follower.manual(
          -gamepad1.left_stick_y,
          -gamepad1.left_stick_x,
-         -gamepad1.right_stick_x,
-         follower.pose().heading()
+         -gamepad1.right_stick_x
       );
-      follower.manual(powers);
+      follower.update();
       
       //telemetrie
       telemetryM.debug("x: ", pose.x());

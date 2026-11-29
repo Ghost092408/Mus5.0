@@ -1,6 +1,14 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import static org.firstinspires.ftc.teamcode.pedro.Drawing.ROBOT_RADIUS;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1xC;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1yC;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2xC;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2yC;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kF;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kI;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kP;
 import static java.lang.Math.abs;
 import static java.lang.Math.atan;
 
@@ -8,6 +16,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.pedroCommand.TurnToCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -16,17 +25,28 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class LocalisationSubsystem extends SubsystemBase {
    Follower follower;
    
+   boolean hive = false;
+   
    public LocalisationSubsystem(HardwareMap hardwareMap) {
       follower = Constants.create(hardwareMap);
       
       follower.update();
    }
    
-   public double getDist(double x2, double y2){
+   public void setHive() {
+      Pose pose = follower.pose();
+      
+      hive = !(pose.x() < 72);
+   }
+   
+   public double getDistHive(){
       Pose pose = follower.pose();
       
       double x1 = pose.x();
       double y1 = pose.y();
+      
+      double x2 = !hive ? hive1xC : hive2xC;
+      double y2 = !hive ? hive1yC : hive2yC;
       
       return Math.sqrt((x2-x1) * (x2-x1) + (y2-y1) * (y2-y1));
    }

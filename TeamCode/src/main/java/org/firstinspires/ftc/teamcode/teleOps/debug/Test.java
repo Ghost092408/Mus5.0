@@ -36,12 +36,28 @@ public class Test extends LinearOpMode {
    
    //test localizare
    double dist;
+   public static double headingTolerance = 2;
    //coord hive1
-   public static double hive1x = 60 - ROBOT_RADIUS;
-   public static double hive1y = 59 - ROBOT_RADIUS;
+   //medium
+   public static double hive1xM = 60 - ROBOT_RADIUS;
+   public static double hive1yM = 59 - ROBOT_RADIUS;
+   //center
+   public static double hive1xC = 60 - ROBOT_RADIUS;
+   public static double hive1yC = 59 - ROBOT_RADIUS;
+   //far
+   public static double hive1xF = 60 - ROBOT_RADIUS;
+   public static double hive1yF = 59 - ROBOT_RADIUS;
+   
    //coord hive2
-   public static double hive2x = 84 - ROBOT_RADIUS;
-   public static double hive2y = 59 - ROBOT_RADIUS;
+   //medium
+   public static double hive2xM = 60 - ROBOT_RADIUS;
+   public static double hive2yM = 59 - ROBOT_RADIUS;
+   //center
+   public static double hive2xC = 60 - ROBOT_RADIUS;
+   public static double hive2yC = 59 - ROBOT_RADIUS;
+   //far
+   public static double hive2xF = 60 - ROBOT_RADIUS;
+   public static double hive2yF = 59 - ROBOT_RADIUS;
    private static double angle = -1;
    
    //valori PIDF tureta
@@ -49,6 +65,14 @@ public class Test extends LinearOpMode {
    public static double kI = 0;
    public static double kD = 0;
    public static double kF = 0.00041668;
+   
+   //idle intake speeds
+   public static double idleInt = 0.3;
+   public static double idleTrans = -0.3;
+   
+   //lopata pozitii
+   public static double rest = 0;
+   public static double flower = 0.125;
    
    public void runOpMode() throws InterruptedException {
       TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -65,6 +89,7 @@ public class Test extends LinearOpMode {
       DcMotorEx turret2 = hardwareMap.get(DcMotorEx.class, "turret2");
       
       ServoImplEx rampaAng = hardwareMap.get(ServoImplEx.class, "rampAng");
+//      ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
       
       VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
       
@@ -100,9 +125,10 @@ public class Test extends LinearOpMode {
       boolean transferStateR = false;
       boolean turretState = false;
       boolean turretAtTarget = false;
-      double turretRampTime = 0;
       boolean drivingState = true;
       boolean lookState = false;
+      boolean lopataState = false;
+      double turretRampTime = 0;
       
       Gamepad currentGamepad1 = new Gamepad();
       Gamepad currentGamepad2 = new Gamepad();
@@ -157,13 +183,13 @@ public class Test extends LinearOpMode {
             backRight.setPower(backRightPower);
          }
          
-//         rampaAng.setPosition(rampPos);
+         rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
          
          //distanta pana la hive
          if(pose.x() < 72)
-            dist = Math.sqrt((hive1x-pose.x())*(hive1x-pose.x())+(hive1y-pose.y())*(hive1y-pose.y()));
+            dist = Math.sqrt((hive1xC-pose.x())*(hive1xC-pose.x())+(hive1yC-pose.y())*(hive1yC-pose.y()));
          else
-            dist = Math.sqrt((hive2x-pose.x())*(hive2x-pose.x())+(hive2y-pose.y())*(hive2y-pose.y()));
+            dist = Math.sqrt((hive2xC-pose.x())*(hive2xC-pose.x())+(hive2yC-pose.y())*(hive2yC-pose.y()));
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -173,7 +199,7 @@ public class Test extends LinearOpMode {
          if(intakeState)
             intake.setPower(1);
          else if(!intakeStateR)
-            intake.setPower(0);
+            intake.setPower(idleInt);
          
          if(previousGamepad1.b && !currentGamepad1.b) {
             intakeState = false;
@@ -182,7 +208,7 @@ public class Test extends LinearOpMode {
          if(intakeStateR)
             intake.setPower(-1);
          else if(!intakeState)
-            intake.setPower(0);
+            intake.setPower(idleInt);
          
          //transfer
          if(previousGamepad1.x && !currentGamepad1.x) {
@@ -192,7 +218,7 @@ public class Test extends LinearOpMode {
          if(transferState)
             transfer.setPower(1);
          else if(!transferStateR)
-            transfer.setPower(0);
+            transfer.setPower(idleTrans);
          
          if(previousGamepad1.y && !currentGamepad1.y) {
             transferState = false;
@@ -201,15 +227,17 @@ public class Test extends LinearOpMode {
          if(transferStateR)
             transfer.setPower(-1);
          else if(!transferState)
-            transfer.setPower(0);
+            transfer.setPower(idleTrans);
          
-         //LUT viteza
-         double
-            dist2 = dist * dist,
-            dist3 = dist2 * dist,
-            dist4 = dist3 * dist;
-         turretSpeed = 0.004735 * dist3 - 0.94012 * dist2 + 65.69454 * dist + 0;
+//         //lopata
+//         if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
+//            lopataState = !lopataState;
+//         if(lopataState)
+//            lopata.setPosition(flower);
+//         else
+//            lopata.setPosition(rest);
          
+         //turret
          if(previousGamepad1.right_bumper && !currentGamepad1.right_bumper) {
             double turretTolerance = 25;
             controller.setTolerance(turretTolerance);
@@ -226,15 +254,6 @@ public class Test extends LinearOpMode {
             else controller.setPIDF(0, 0, 0, kF);
             turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
             turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
-            
-            //LUT unghi
-            double
-               ts2 = turret.getVelocity() * turret.getVelocity(),
-               ts3 = ts2 * turret.getVelocity(),
-               ts4 = ts3 * turret.getVelocity();
-            rampPos = -(5.09117 * Math.pow(10, -9)) * ts3 + 0.0000159194 * ts2 - 0.0122468 * turret.getVelocity();
-
-            rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.4));
             
             //ramp-up timer: marks the moment the flywheel first reaches target speed
             if(!turretAtTarget && controller.atSetPoint()) {
@@ -259,31 +278,30 @@ public class Test extends LinearOpMode {
             rampPos -= 0.01;
          
          //turn to hive
-         if(currentGamepad1.touchpad && !previousGamepad1.touchpad) {
+         if(currentGamepad1.touchpad && !previousGamepad1.touchpad)
             lookState = !lookState;
-            
-            if(!lookState) {
-               if(turnCommand != null) {
-                  turnCommand.cancel();
-                  turnCommand = null;
-               }
-               follower.stop();
-            }
-         }
-         
          if(lookState) {
             if(pose.x() < 72) {
-               angle = Math.toDegrees(Math.atan2(hive1y-pose.y(), hive1x-pose.x()));
-               Drawing.drawPoint(hive1x, hive1y);
+               angle = Math.toDegrees(Math.atan2(hive1yC-pose.y(), hive1xC-pose.x()));
+               Drawing.drawPoint(hive1xC, hive1yC);
             } else {
-               angle = Math.toDegrees(Math.atan2(hive2y-pose.y(), hive2x-pose.x()));
-               Drawing.drawPoint(hive2x, hive2y);
+               angle = Math.toDegrees(Math.atan2(hive2yC-pose.y(), hive2xC-pose.x()));
+               Drawing.drawPoint(hive2xC, hive2yC);
             }
             
+            angle = angle > 180 ? angle - 180 : 360 - (180 - angle);
+            
             if(turnCommand == null) {
-               turnCommand = new TurnToCommand(follower, angle, AngleUnit.DEGREES);
+               turnCommand = new TurnToCommand(follower, angle, AngleUnit.DEGREES)
+                  .setHeadingTolerance(headingTolerance, AngleUnit.DEGREES);
                CommandScheduler.getInstance().schedule(turnCommand);
             }
+         }else {
+            if(turnCommand != null) {
+               turnCommand.cancel();
+               turnCommand = null;
+            }
+            follower.stop();
          }
          
          //telemetry

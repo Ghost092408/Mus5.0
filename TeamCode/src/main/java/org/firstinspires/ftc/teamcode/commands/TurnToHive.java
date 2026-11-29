@@ -1,5 +1,11 @@
 package org.firstinspires.ftc.teamcode.commands;
 
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.headingTolerance;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1xC;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1yC;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2xC;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2yC;
+
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
@@ -22,25 +28,19 @@ public class TurnToHive extends CommandBase {
       this.localisation = localisation;
    }
    
-   //coord hive1
-   public static double hive1x = 60;
-   public static double hive1y = 59;
-   //coord hive2
-   public static double hive2x = 84;
-   public static double hive2y = 59;
-   
    @Override
    public void initialize() {
       telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
       
       Pose pose = follower.pose();
       
-      double x = (pose.x() < 72) ? hive1x : hive2x;
-      double y = (pose.x() < 72) ? hive1y : hive2y;
+      double x = (pose.x() < 72) ? hive1xC : hive2xC;
+      double y = (pose.x() < 72) ? hive1yC : hive2yC;
       
       double targetAngle = localisation.getAngle(x, y);
       
-      turnCommand = new TurnToCommand(follower, targetAngle, AngleUnit.DEGREES);
+      turnCommand = new TurnToCommand(follower, targetAngle, AngleUnit.DEGREES)
+         .setHeadingTolerance(headingTolerance, AngleUnit.DEGREES);
       turnCommand.initialize();
    }
    
@@ -53,7 +53,7 @@ public class TurnToHive extends CommandBase {
    
    @Override
    public void end (boolean interrupted) {
-      if (turnCommand != null) {
+      if (turnCommand.isFinished()) {
          turnCommand.end(interrupted);
       }
    }
