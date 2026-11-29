@@ -47,7 +47,6 @@ public class TurretSubsystem {
    }
    
    public void setSpeed(double dist) {
-      
       double
          dist2 = dist * dist,
          dist3 = dist2 * dist,
@@ -82,6 +81,8 @@ public class TurretSubsystem {
    public double getSpeed() { return targetVelocity; }
    
    public double getVelocity() { return flywheel.getVelocity(); }
+   
+   public double getAngle() { return limba.get(); }
    
    public void stop() {
       flywheel.set(0);

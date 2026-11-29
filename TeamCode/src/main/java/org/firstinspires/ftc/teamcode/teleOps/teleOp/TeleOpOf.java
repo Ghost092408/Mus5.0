@@ -36,26 +36,19 @@ public class TeleOpOf extends OpMode {
    
    @Override
    public void init() {
+      CommandScheduler.getInstance().reset();
+      
       telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
       
-      follower = Constants.create(hardwareMap);
+      //subsisteme
+      IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
+      TurretSubsystem turret = new TurretSubsystem(hardwareMap);
+      LocalisationSubsystem localisation = new LocalisationSubsystem(hardwareMap);
+      
+      follower = localisation.getFollower();
       follower.setPose(new Pose(0, 0, 0));
-      follower.update();
       
       GamepadEx gamepad = new GamepadEx(gamepad1);
-      
-      //subsysteme
-      TurretSubsystem turret;
-      IntakeSubsystem intake;
-      LocalisationSubsystem localisation;
-//      LopataSubsystem lopata;
-      
-      {
-         intake = new IntakeSubsystem(hardwareMap);
-         turret = new TurretSubsystem(hardwareMap);
-         localisation = new LocalisationSubsystem(hardwareMap);
-//         lopata = new LopataSubsystem(hardwareMap);
-      }
       
       //buttoane
       new GamepadButton(gamepad, GamepadKeys.Button.CROSS)
@@ -65,16 +58,11 @@ public class TeleOpOf extends OpMode {
 //      new GamepadButton(gamepad, GamepadKeys.Button.DPAD_DOWN)
 //         .toggleWhenPressed( new GetFlower(lopata) );
       new GamepadButton(gamepad, GamepadKeys.Button.RIGHT_BUMPER)
-         .toggleWhenPressed( new Launch(turret, intake, localisation, follower) );
+         .toggleWhenPressed( new Launch(turret, intake, localisation) );
    }
    
    @Override
    public void loop() {
-      follower.update();
-      telemetryM.update();
-      
-      Pose pose = follower.pose();
-      
       CommandScheduler.getInstance().run();
       
       //miscare
@@ -83,12 +71,17 @@ public class TeleOpOf extends OpMode {
          -gamepad1.left_stick_x,
          -gamepad1.right_stick_x
       );
-      follower.update();
       
       //telemetrie
+      Pose pose = follower.pose();
       telemetryM.debug("x: ", pose.x());
       telemetryM.debug("y: ", pose.y());
       telemetryM.debug("heading: ", Math.toDegrees(pose.heading()));
       telemetryM.update(telemetry);
+   }
+   
+   @Override
+   public void stop() {
+      CommandScheduler.getInstance().reset();
    }
 }
