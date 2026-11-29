@@ -19,9 +19,8 @@ public class Suck extends CommandBase {
    @Override
    public void execute() {
       intake.setPowInt(1);
-      intake.setPowTrans(1);
    }
    
    @Override
-   public void end(boolean interrupted) { intake.stop(); }
+   public void end(boolean interrupted) { intake.idle(); }
 }
