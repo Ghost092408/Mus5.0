@@ -23,20 +23,25 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class LocalisationSubsystem extends SubsystemBase {
-   Follower follower;
+   private final Follower follower;
    
-   boolean hive = false;
+   boolean hive2 = false;
    
    public LocalisationSubsystem(HardwareMap hardwareMap) {
       follower = Constants.create(hardwareMap);
-      
+   }
+   
+   @Override
+   public void periodic() {
       follower.update();
    }
+   
+   public Follower getFollower() { return follower; }
    
    public void setHive() {
       Pose pose = follower.pose();
       
-      hive = !(pose.x() < 72);
+      hive2 = !(pose.x() < 72);
    }
    
    public double getDistHive(){
@@ -45,8 +50,8 @@ public class LocalisationSubsystem extends SubsystemBase {
       double x1 = pose.x();
       double y1 = pose.y();
       
-      double x2 = !hive ? hive1xC : hive2xC;
-      double y2 = !hive ? hive1yC : hive2yC;
+      double x2 = !hive2 ? hive1xC : hive2xC;
+      double y2 = !hive2 ? hive1yC : hive2yC;
       
       return Math.sqrt((x2-x1) * (x2-x1) + (y2-y1) * (y2-y1));
    }
