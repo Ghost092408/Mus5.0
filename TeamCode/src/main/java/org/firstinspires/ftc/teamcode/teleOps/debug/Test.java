@@ -53,7 +53,7 @@ public class Test extends LinearOpMode {
    public static double hive2xM = 60 - ROBOT_RADIUS;
    public static double hive2yM = 59 - ROBOT_RADIUS;
    //center
-   public static double hive2xC = 60 - ROBOT_RADIUS;
+   public static double hive2xC = 84 - ROBOT_RADIUS;
    public static double hive2yC = 59 - ROBOT_RADIUS;
    //far
    public static double hive2xF = 60 - ROBOT_RADIUS;

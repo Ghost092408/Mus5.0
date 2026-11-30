@@ -46,7 +46,7 @@ public class Test2 extends LinearOpMode {
    public static double turretSpeed = 0;
    public static double rampPos = 0.105;
    public static double distOffset = 3;
-   public static double rampOffset = -0.015;
+   public static double rampOffset = -0.0125;
    public static double speedOffset = 50;
    
    public void runOpMode() throws InterruptedException {
