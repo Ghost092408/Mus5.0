@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleInt;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleTrans;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
@@ -20,12 +23,17 @@ public class IntakeSubsystem extends SubsystemBase {
       intake.setRunMode(Motor.RunMode.RawPower);
       transfer.setRunMode(Motor.RunMode.RawPower);
       
-      intake.setInverted(true);
+      transfer.setInverted(true);
    }
    
    public void setPowInt (double pow) { intake.set(pow); }
    
    public void setPowTrans (double pow) { transfer.set(pow); }
+   
+   public void idle() {
+      intake.set(idleInt);
+      transfer.set(idleTrans);
+   }
    
    public void stop() {
       intake.set(0);

@@ -1,25 +1,30 @@
 package org.firstinspires.ftc.teamcode.teleOps.teleOp;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.button.GamepadButton;
+import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 
+import org.firstinspires.ftc.teamcode.commands.GetFlower;
 import org.firstinspires.ftc.teamcode.commands.Launch;
 import org.firstinspires.ftc.teamcode.commands.Spit;
 import org.firstinspires.ftc.teamcode.commands.Suck;
+import org.firstinspires.ftc.teamcode.commands.TurnToHive;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.CameraSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 
 @TeleOp (name = "TeleOpOf")
@@ -29,71 +34,54 @@ public class TeleOpOf extends OpMode {
    
    private Follower follower;
    
-   private GamepadEx gamepad;
-   
-   private IntakeSubsystem intake;
-   private TurretSubsystem turret;
-   private CameraSubsystem vedere;
-   
    @Override
    public void init() {
+      CommandScheduler.getInstance().reset();
+      
       telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
       
-      follower = Constants.create(hardwareMap);
-      follower.update();
+      //subsisteme
+      IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
+      TurretSubsystem turret = new TurretSubsystem(hardwareMap);
+      LocalisationSubsystem localisation = new LocalisationSubsystem(hardwareMap);
       
-      gamepad = new GamepadEx(gamepad1);
+      follower = localisation.getFollower();
+      follower.setPose(new Pose(0, 0, 0));
       
-      //subsysteme
-      {
-         intake = new IntakeSubsystem(hardwareMap);
-         turret = new TurretSubsystem(hardwareMap);
-         vedere = new CameraSubsystem(hardwareMap); //camera
-      }
+      GamepadEx gamepad = new GamepadEx(gamepad1);
       
       //buttoane
-     new GamepadButton(gamepad, GamepadKeys.Button.CROSS)
-        .toggleWhenPressed( new Suck(intake) );
+      new GamepadButton(gamepad, GamepadKeys.Button.CROSS)
+         .toggleWhenPressed( new Suck(intake) );
       new GamepadButton(gamepad, GamepadKeys.Button.CIRCLE)
          .toggleWhenPressed( new Spit(intake) );
-     new GamepadButton(gamepad, GamepadKeys.Button.DPAD_UP)
-        .toggleWhenPressed( new Launch(turret, intake) );
-
-      // camera
-      vedere.alegcebilevreau(0);
-      vedere.start();
+//      new GamepadButton(gamepad, GamepadKeys.Button.DPAD_DOWN)
+//         .toggleWhenPressed( new GetFlower(lopata) );
+      new GamepadButton(gamepad, GamepadKeys.Button.RIGHT_BUMPER)
+         .toggleWhenPressed( new Launch(turret, intake, localisation) );
    }
-
+   
    @Override
    public void loop() {
-      vedere.update(); // camera
-      follower.update();
-      telemetryM.update();
-      // camera
-      if (vedere.BileRobot() == 4)
-      {
-         gamepad1.setLedColor(0.0, 0.0, 1.0, Gamepad.LED_DURATION_CONTINUOUS);
-      }
-
-      else
-      {
-         gamepad1.setLedColor(1.0, 0.0, 0.0, Gamepad.LED_DURATION_CONTINUOUS);
-      }
       CommandScheduler.getInstance().run();
       
-      //miscare - robot centric
+      //miscare
       follower.manual(
          -gamepad1.left_stick_y,
          -gamepad1.left_stick_x,
          -gamepad1.right_stick_x
       );
       
-      Pose pose = follower.pose();
-      
       //telemetrie
+      Pose pose = follower.pose();
       telemetryM.debug("x: ", pose.x());
       telemetryM.debug("y: ", pose.y());
       telemetryM.debug("heading: ", Math.toDegrees(pose.heading()));
       telemetryM.update(telemetry);
+   }
+   
+   @Override
+   public void stop() {
+      CommandScheduler.getInstance().reset();
    }
 }
