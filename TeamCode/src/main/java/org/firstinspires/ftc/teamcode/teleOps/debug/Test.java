@@ -73,6 +73,7 @@ public class Test extends LinearOpMode {
    //lopata pozitii
    public static double rest = 0;
    public static double flower = 0.125;
+   public static double lopataPos = 0;
    
    public void runOpMode() throws InterruptedException {
       TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -89,7 +90,7 @@ public class Test extends LinearOpMode {
       DcMotorEx turret2 = hardwareMap.get(DcMotorEx.class, "turret2");
       
       ServoImplEx rampaAng = hardwareMap.get(ServoImplEx.class, "rampAng");
-//      ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
+      ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
       
       VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
       
@@ -184,6 +185,7 @@ public class Test extends LinearOpMode {
          }
          
          rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
+         lopata.setPosition(lopataPos);
          
          //distanta pana la hive
          if(pose.x() < 72)

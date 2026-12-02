@@ -15,7 +15,9 @@ import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.headingTolerance
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.rest;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -64,7 +66,7 @@ public class Test2 extends LinearOpMode {
       DcMotorEx turret2 = hardwareMap.get(DcMotorEx.class, "turret2");
       
       ServoImplEx rampaAng = hardwareMap.get(ServoImplEx.class, "rampAng");
-//      ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
+      ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
       
       VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
       
@@ -144,26 +146,25 @@ public class Test2 extends LinearOpMode {
          currentGamepad1.copy(gamepad1);
          currentGamepad2.copy(gamepad2);
          
-         //sistem de miscare
-         double y = -gamepad1.left_stick_y;
-         double x = gamepad1.left_stick_x * 1.1; // Counteract imperfect strafing
-         double rx = gamepad1.right_stick_x;
-         
-         double denominator = Math.max(Math.abs(y)+Math.abs(x)+Math.abs(rx), 1);
-         double frontLeftPower = (y+x+rx)/denominator;
-         double backLeftPower = (y-x+rx)/denominator;
-         double frontRightPower = (y-x-rx)/denominator;
-         double backRightPower = (y+x-rx)/denominator;
-         
-         //miscare
-         if(previousGamepad1.touchpad && !currentGamepad1.touchpad)
+         //Sistem de miscare - field centric
+         if (previousGamepad1.touchpad && !currentGamepad1.touchpad)
             drivingState = !drivingState;
-         if(drivingState && !lookState) {
-            frontLeft.setPower(frontLeftPower);
-            backLeft.setPower(backLeftPower);
-            frontRight.setPower(frontRightPower);
-            backRight.setPower(backRightPower);
-         }
+         
+         if (currentGamepad1.options && !previousGamepad1.options)
+            follower.setPose(new Pose(0, 0, 0));
+         
+         if (drivingState && !lookState) {
+            DrivePowers powers = ManualDrive.fieldCentric(
+               -gamepad1.left_stick_y,
+               gamepad1.left_stick_x,
+               gamepad1.right_stick_x,
+               follower.pose().heading()
+            );
+            follower.manual(powers);
+         } else
+            follower.manual(0, 0, 0);
+         
+         follower.update();
          
          //distanta pana la hive
          if(pose.x() < 72)
@@ -200,13 +201,13 @@ public class Test2 extends LinearOpMode {
             transfer.setPower(-1);
          }
          
-//         //lopata
-//         if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
-//            lopataState = !lopataState;
-//         if(lopataState)
-//            lopata.setPosition(flower);
-//         else
-//            lopata.setPosition(rest);
+         //lopata
+         if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
+            lopataState = !lopataState;
+         if(lopataState)
+            lopata.setPosition(flower);
+         else
+            lopata.setPosition(rest);
          
          //auto & manual fire
          if(previousGamepad1.left_bumper && !currentGamepad1.left_bumper)
@@ -262,9 +263,12 @@ public class Test2 extends LinearOpMode {
                ts3 = ts2 * (turretSpeed - speedOffset),
                ts4 = ts3 * (turretSpeed - speedOffset);
             
-            turretSpeed = 0.088546 * dist2 - 6.20472 * dist + 1551.63818 + speedOffset;
+            // LUT: distanta -> viteza.
+            turretSpeed = 1296.06123 * Math.pow(1.00326, dist) + speedOffset;
             
-            rampPos = -3.111878e-11 * ts4 + 1.374979e-7 * ts3 - 0.0002004935 * ts2 + 0.09657078 * (turretSpeed - speedOffset) + rampOffset;
+            // LUT: viteza -> pozitia rampei.
+            rampPos = 0.000978596 * turretSpeed - 1.28736 + rampOffset;
+            
             
             if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
             else controller.setPIDF(0, 0, 0, kF);
