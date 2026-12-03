@@ -12,6 +12,7 @@ import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1yC;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2xC;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2yC;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.headingTolerance;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.lopataPos;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.rest;
 
 import com.bylazar.configurables.annotations.Configurable;
@@ -47,9 +48,6 @@ import java.util.List;
 public class Test2 extends LinearOpMode {
    public static double turretSpeed = 0;
    public static double rampPos = 0.105;
-   public static double distOffset = 3;
-   public static double rampOffset = -0.0125;
-   public static double speedOffset = 50;
    
    public void runOpMode() throws InterruptedException {
       TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -107,7 +105,7 @@ public class Test2 extends LinearOpMode {
       boolean autoState = true;
       boolean lopataState = false;
       double turretRampTime = 0;
-      double dist = 0;
+      double dist;
       double angle = 0;
       
       Gamepad currentGamepad1 = new Gamepad();
@@ -146,31 +144,36 @@ public class Test2 extends LinearOpMode {
          currentGamepad1.copy(gamepad1);
          currentGamepad2.copy(gamepad2);
          
-         //Sistem de miscare - field centric
+         //sistem de miscare
          if (previousGamepad1.touchpad && !currentGamepad1.touchpad)
             drivingState = !drivingState;
          
-         if (currentGamepad1.options && !previousGamepad1.options)
-            follower.setPose(new Pose(0, 0, 0));
-         
-         if (drivingState && !lookState) {
-            DrivePowers powers = ManualDrive.fieldCentric(
+         if (drivingState && !lookState)
+            follower.manual(
                -gamepad1.left_stick_y,
-               gamepad1.left_stick_x,
-               gamepad1.right_stick_x,
-               follower.pose().heading()
+               -gamepad1.left_stick_x,
+               -gamepad1.right_stick_x
             );
-            follower.manual(powers);
-         } else
-            follower.manual(0, 0, 0);
          
-         follower.update();
+         //relocalizare
+         //cadran 1
+         if(pose.x() < 72 && pose.y() < 72)
+            pose = new Pose(0, 0);
+         //cadran 2
+         if(pose.x() > 72 && pose.y() < 72)
+            pose = new Pose(144, 0);
+         //cadran 3
+         if(pose.x() < 72 && pose.y() > 72)
+            pose = new Pose(0, 144);
+         //cadran 4
+         if(pose.x() > 72 && pose.y() > 72)
+            pose = new Pose(144, 144);
          
          //distanta pana la hive
          if(pose.x() < 72)
-            dist = Math.sqrt((hive1xC-pose.x())*(hive1xC-pose.x())+(hive1yC-pose.y())*(hive1yC-pose.y())) + distOffset;
+            dist = Math.sqrt((hive1xC-pose.x())*(hive1xC-pose.x())+(hive1yC-pose.y())*(hive1yC-pose.y()));
          else
-            dist = Math.sqrt((hive2xC-pose.x())*(hive2xC-pose.x())+(hive2yC-pose.y())*(hive2yC-pose.y())) + distOffset;
+            dist = Math.sqrt((hive2xC-pose.x())*(hive2xC-pose.x())+(hive2yC-pose.y())*(hive2yC-pose.y()));
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -204,10 +207,12 @@ public class Test2 extends LinearOpMode {
          //lopata
          if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
             lopataState = !lopataState;
-         if(lopataState)
+         if(lopataState) {
             lopata.setPosition(flower);
-         else
+         }
+         else {
             lopata.setPosition(rest);
+         }
          
          //auto & manual fire
          if(previousGamepad1.left_bumper && !currentGamepad1.left_bumper)
@@ -253,21 +258,11 @@ public class Test2 extends LinearOpMode {
          
          //tureta
          if(turretState) {
-            //LUT
-            double
-               dist2 = dist * dist,
-               dist3 = dist2 * dist,
-               dist4 = dist3 * dist;
-            double
-               ts2 = (turretSpeed - speedOffset) * (turretSpeed - speedOffset),
-               ts3 = ts2 * (turretSpeed - speedOffset),
-               ts4 = ts3 * (turretSpeed - speedOffset);
-            
             // LUT: distanta -> viteza.
-            turretSpeed = 1296.06123 * Math.pow(1.00326, dist) + speedOffset;
+            turretSpeed = 1296.06123 * Math.pow(1.00326, dist);
             
             // LUT: viteza -> pozitia rampei.
-            rampPos = 0.000978596 * turretSpeed - 1.28736 + rampOffset;
+            rampPos = 0.000978596 * turretSpeed - 1.28736;
             
             
             if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
@@ -320,6 +315,8 @@ public class Test2 extends LinearOpMode {
          panelsTelemetry.addData("turretSpeed: ", turretSpeed);
          panelsTelemetry.addData("viteza tureta: ", turret.getVelocity());
          panelsTelemetry.addData("dist: ", dist);
+         panelsTelemetry.addData("lopata: ", lopataState);
+         panelsTelemetry.addData("lopataPos: ", lopataPos);
          panelsTelemetry.update(telemetry);
       }
    }

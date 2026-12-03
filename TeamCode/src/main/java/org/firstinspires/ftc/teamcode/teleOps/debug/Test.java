@@ -71,8 +71,8 @@ public class Test extends LinearOpMode {
    public static double idleTrans = -0.3;
    
    //lopata pozitii
-   public static double rest = 0;
-   public static double flower = 0.125;
+   public static double rest = 0.5;
+   public static double flower = 0.08;
    public static double lopataPos = 0;
    
    public void runOpMode() throws InterruptedException {
@@ -231,13 +231,13 @@ public class Test extends LinearOpMode {
          else if(!transferState)
             transfer.setPower(idleTrans);
          
-//         //lopata
-//         if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
-//            lopataState = !lopataState;
-//         if(lopataState)
-//            lopata.setPosition(flower);
-//         else
-//            lopata.setPosition(rest);
+         //lopata
+         if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
+            lopataState = !lopataState;
+         if(lopataState)
+            lopata.setPosition(flower);
+         else
+            lopata.setPosition(rest);
          
          //turret
          if(previousGamepad1.right_bumper && !currentGamepad1.right_bumper) {
