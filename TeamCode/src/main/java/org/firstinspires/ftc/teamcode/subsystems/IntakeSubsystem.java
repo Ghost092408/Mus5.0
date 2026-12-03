@@ -17,7 +17,7 @@ public class IntakeSubsystem extends SubsystemBase {
       intake = new MotorEx(hardwareMap, "intake");
       transfer = new MotorEx(hardwareMap, "transfer");
       
-      intake.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
+        intake.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
       transfer.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
       
       intake.setRunMode(Motor.RunMode.RawPower);

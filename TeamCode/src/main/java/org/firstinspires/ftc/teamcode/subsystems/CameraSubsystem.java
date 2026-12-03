@@ -105,4 +105,7 @@ public class CameraSubsystem {
     public int BileRobot() {
         return bilerobot;
     }
+    public LLResult getRezultat() {
+        return camera.getLatestResult();
+    }
 }
