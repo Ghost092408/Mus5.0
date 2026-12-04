@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.auto;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.conditional;
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -57,6 +58,12 @@ public class preload extends LinearOpMode {
     // Daca ai schimbat amplasarea initiala la 90, modifica aceasta valoare.
     public static double START_HEADING_DEGREES = 270;
 
+    // Timp pentru coborarea lopatei, inaintea deplasarii de colectare.
+    public static long PAUZA_DUPA_COBORARE_MS = 500;
+
+    // Oprire la floare, cu intake-ul pornit, inaintea revenirii la tragere.
+    public static long PAUZA_LA_FLOARE_MS = 2000;
+
     private static final long LAUNCH_TIME_MS = 3000;
 
     private Follower follower;
@@ -78,38 +85,44 @@ public class preload extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private Pose start;
 
-    // Punctele comune din cele doua exporturi noi.
+    // Punctele comune. path2 ramane punctul de verificare a camerei.
     private final Pose launchStart = poseFactory.of(90.1906, 117.7339, 87);
     private final Pose launchStartSegment1Heading = poseFactory.of(90.1906, 117.7339, 270);
     private final Pose launchStartSegment2Start = poseFactory.of(90.1906, 117.7339, -90);
     private final Pose launchStartSegment2End = poseFactory.of(90.1906, 117.7339, 87);
     private final Pose point2Start = poseFactory.of(90.1906, 117.7339, 87);
     private final Pose point2 = poseFactory.of(83.4687, 102.1167, 90);
+    // Dupa observarea de la point2, ambele cazuri pleaca de aici spre garden.
     private final Pose turnGardenStart = poseFactory.of(83.4687, 102.1167, 0);
     private final Pose turnGarden = poseFactory.of(107.2533, 130.501, 0);
     private final Pose collectGardenStart = poseFactory.of(107.2533, 130.501, 0);
     private final Pose collectGarden = poseFactory.of(128.5486, 130.2756, 0);
 
-    // Cu tilt: nu mai vede taguri dupa path2 si verificarea camerei.
+    // Cu tilt.
     private final Pose launchGardenStart = poseFactory.of(128.5486, 130.2756, 0);
     private final Pose launchGarden = poseFactory.of(92.2451, 19.228, 283);
     private final Pose launchGardenControl1 = poseFactory.of(111.4329, 112.234, 0);
     private final Pose launchGardenControl2 = poseFactory.of(133.4129, 41.493, 0);
-    private final Pose point6 = poseFactory.of(94.8066, 15.5074, 270);
-    private final Pose point7Start = poseFactory.of(94.8066, 15.5074, 270);
+    private final Pose joslopataStart = poseFactory.of(92.2451, 19.228, 283);
+    private final Pose joslopata = poseFactory.of(94.5191, 28.1583, 270);
+    private final Pose point6 = poseFactory.of(94.8066, 11.7042, 270);
+    private final Pose point7Start = poseFactory.of(94.8066, 11.7042, 270);
     private final Pose point7 = poseFactory.of(92.8712, 19.0548, 300);
+    private final Pose parkStart = poseFactory.of(92.8712, 19.0548, 270);
+    private final Pose park = poseFactory.of(125.6665, 22.6768, 240);
 
-    // Fara tilt: vede in continuare taguri; revenire pentru tragerea in plus.
+    // Fara tilt.
     private final Pose point5Start = poseFactory.of(128.5486, 130.2756, 0);
     private final Pose point5 = poseFactory.of(88.5509, 117.7058, 85);
-    private final Pose launchGardenStartFaraTilt = poseFactory.of(88.5509, 117.7058, 0);
-    private final Pose launchGardenControl1FaraTilt = poseFactory.of(127.9878, 117.1557, 0);
-    private final Pose point7FaraTilt = poseFactory.of(94.8066, 15.5074, 270);
-    private final Pose point8Start = poseFactory.of(94.8066, 15.5074, 270);
+    private final Pose joslopata1Start = poseFactory.of(88.5509, 117.7058, 0);
+    private final Pose joslopata1 = poseFactory.of(94.706, 26.2751, 270);
+    private final Pose joslopata1Control1 = poseFactory.of(127.9878, 117.1557, 0);
+    private final Pose joslopata1Control2 = poseFactory.of(133.4129, 41.493, 0);
+    private final Pose point7FaraTilt = poseFactory.of(94.8066, 12.0398, 270);
+    private final Pose point8Start = poseFactory.of(94.8066, 12.0398, 270);
     private final Pose point8 = poseFactory.of(92.8712, 19.0548, 300);
-
-    private final Pose parkStart = poseFactory.of(92.8712, 19.0548, 270);
-    private final Pose park = poseFactory.of(127.4562, 24.8021, 240);
+    private final Pose launchGardenStartFaraTilt = poseFactory.of(92.8712, 19.0548, 270);
+    private final Pose launchGardenFaraTilt = poseFactory.of(127.99, 24.8021, 240);
 
     public Command autoRoutine() {
         return sequential(
@@ -139,21 +152,31 @@ public class preload extends LinearOpMode {
                 follow(follower, launchGarden()),
                 timedLaunch(),
 
-                // GetFlower tine lopata jos pe path6 si path7.
-                // Intake-ul porneste abia la intrarea in path7.
+                // Ajunge la joslopata cu lopata ridicata.
+                follow(follower, joslopata()),
+                instant(lopata::lower),
+
+                // Abia de aici GetFlower coboara lopata si o tine jos.
                 deadline(
                         sequential(
-                                follow(follower, path6()),
+                                waitMs(PAUZA_DUPA_COBORARE_MS),
                                 deadline(
-                                        follow(follower, path7()),
+                                        sequential(
+                                                follow(follower, path6()),
+                                                waitMs(PAUZA_LA_FLOARE_MS),
+                                                follow(follower, path7())
+                                        ),
                                         ivy(new Suck(intake))
-                                )
+                                ),
+                                // Intake-ul de colectare s-a oprit.
+                                // Launch alimenteaza tragerea; lopata ramane jos.
+                                instant(intake::stop),
+                                timedLaunch()
                         ),
                         ivy(new GetFlower(lopata))
                 ),
 
-                // GetFlower.end() a ridicat lopata; Suck s-a oprit.
-                timedLaunch(),
+                // GetFlower.end() ridica lopata dupa tragere.
                 follow(follower, park())
         );
     }
@@ -162,23 +185,33 @@ public class preload extends LinearOpMode {
         return sequential(
                 follow(follower, path5()),
                 timedLaunch(),
-                follow(follower, launchGardenFaraTilt()),
-                timedLaunch(),
 
-                // In acest export path7 este apropierea de floare.
-                // Intake-ul porneste pe path7 si ramane pornit pe path8.
-                // Lopata se ridica dupa path8, inaintea urmatoarei trageri.
+                // Curba inlocuieste fostul launchGarden din acest caz.
+                // La sosire NU tragem; mai intai colectam floarea.
+                follow(follower, joslopata1()),
+                instant(lopata::lower),
+
+                // Coboara numai dupa sosirea la joslopata1.
                 deadline(
                         sequential(
-                                follow(follower, path7FaraTilt()),
-                                follow(follower, path8())
+                                waitMs(PAUZA_DUPA_COBORARE_MS),
+                                deadline(
+                                        sequential(
+                                                follow(follower, path7FaraTilt()),
+                                                waitMs(PAUZA_LA_FLOARE_MS),
+                                                follow(follower, path8())
+                                        ),
+                                        ivy(new Suck(intake))
+                                ),
+                                // Lopata ramane jos inclusiv in timpul tragerii.
+                                instant(intake::stop),
+                                timedLaunch()
                         ),
-                        ivy(new GetFlower(lopata)),
-                        ivy(new Suck(intake))
+                        ivy(new GetFlower(lopata))
                 ),
 
-                timedLaunch(),
-                follow(follower, park())
+                // Lopata este acum ridicata; executa ultimul traseu exportat.
+                follow(follower, launchGardenFaraTilt())
         );
     }
 
@@ -398,34 +431,42 @@ public class preload extends LinearOpMode {
                 .linear(launchGardenStart, launchGarden);
     }
 
+    public Path joslopata() {
+        return Paths.line(joslopataStart, joslopata).linear(joslopataStart, joslopata);
+    }
+
     public Path path6() {
-        return Paths.line(launchGarden, point6).constant(point6);
+        return Paths.line(joslopata, point6).constant(point6);
     }
 
     public Path path7() {
         return Paths.line(point7Start, point7).linear(point7Start, point7);
     }
 
+    public Path park() {
+        return Paths.line(parkStart, park).linear(parkStart, park);
+    }
+
     public Path path5() {
         return Paths.line(point5Start, point5).linear(point5Start, point5);
     }
 
-    public Path launchGardenFaraTilt() {
-        return Paths.curve(launchGardenStartFaraTilt, launchGardenControl1FaraTilt,
-                        launchGardenControl2, launchGarden)
-                .linear(launchGardenStartFaraTilt, launchGarden);
+    public Path joslopata1() {
+        return Paths.curve(joslopata1Start, joslopata1Control1, joslopata1Control2, joslopata1)
+                .linear(joslopata1Start, joslopata1);
     }
 
     public Path path7FaraTilt() {
-        return Paths.line(launchGarden, point7FaraTilt).constant(point7FaraTilt);
+        return Paths.line(joslopata1, point7FaraTilt).constant(point7FaraTilt);
     }
 
     public Path path8() {
         return Paths.line(point8Start, point8).linear(point8Start, point8);
     }
 
-    public Path park() {
-        return Paths.line(parkStart, park).linear(parkStart, park);
+    public Path launchGardenFaraTilt() {
+        return Paths.line(launchGardenStartFaraTilt, launchGardenFaraTilt)
+                .linear(launchGardenStartFaraTilt, launchGardenFaraTilt);
     }
 }
 

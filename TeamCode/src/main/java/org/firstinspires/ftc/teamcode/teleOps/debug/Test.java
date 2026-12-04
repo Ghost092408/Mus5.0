@@ -72,7 +72,7 @@ public class Test extends LinearOpMode {
    public static double idleTurret = 0.3;
    
    //lopata pozitii
-   public static double rest = 0;
+   public static double rest = 0.4;
    public static double flower = 0.125;
    
    public void runOpMode() throws InterruptedException {

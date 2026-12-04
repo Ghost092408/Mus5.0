@@ -71,7 +71,7 @@ public class Test4 extends LinearOpMode {
         DcMotorEx turret2 = hardwareMap.get(DcMotorEx.class, "turret2");
 
         ServoImplEx rampaAng = hardwareMap.get(ServoImplEx.class, "rampAng");
-//      ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
+        ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
 
         VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
 
@@ -213,13 +213,13 @@ public class Test4 extends LinearOpMode {
                 transfer.setPower(-1);
             }
 
-//         //lopata
-//         if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
-//            lopataState = !lopataState;
-//         if(lopataState)
-//            lopata.setPosition(flower);
-//         else
-//            lopata.setPosition(rest);
+           //lopata
+           if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
+              lopataState = !lopataState;
+           if(lopataState)
+              lopata.setPosition(flower);
+           else
+               lopata.setPosition(rest);
 
             //auto & manual fire
             if(previousGamepad1.left_bumper && !currentGamepad1.left_bumper)
