@@ -39,13 +39,15 @@ public class LocalisationSubsystem extends SubsystemBase {
    public Follower getFollower() { return follower; }
    
    public void setHive() {
-      Pose pose = follower.pose();
+      Pose p = follower.pose();
+      Pose pose = new Pose(p.y(), 135 - p.x(), p.heading() - Math.PI / 2);
       
       hive2 = !(pose.x() < 72);
    }
    
    public double getDistHive(){
-      Pose pose = follower.pose();
+      Pose p = follower.pose();
+      Pose pose = new Pose(p.y(), 135 - p.x(), p.heading() - Math.PI / 2);
       
       double x1 = pose.x();
       double y1 = pose.y();
@@ -57,7 +59,8 @@ public class LocalisationSubsystem extends SubsystemBase {
    }
    
    public double getAngle (double x2, double y2) {
-      Pose pose = follower.pose();
+      Pose p = follower.pose();
+      Pose pose = new Pose(p.y(), 135 - p.x(), p.heading() - Math.PI / 2);
       
       double x1 = pose.x();
       double y1 = pose.y();

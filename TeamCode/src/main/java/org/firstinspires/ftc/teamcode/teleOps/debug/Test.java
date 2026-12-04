@@ -72,7 +72,7 @@ public class Test extends LinearOpMode {
    
    //lopata pozitii
    public static double rest = 0.5;
-   public static double flower = 0.08;
+   public static double flower = 0.1;
    public static double lopataPos = 0;
    
    public void runOpMode() throws InterruptedException {
@@ -185,7 +185,7 @@ public class Test extends LinearOpMode {
          }
          
          rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
-         lopata.setPosition(lopataPos);
+//         lopata.setPosition(lopataPos);
          
          //distanta pana la hive
          if(pose.x() < 72)

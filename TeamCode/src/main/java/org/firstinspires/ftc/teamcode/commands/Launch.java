@@ -28,6 +28,7 @@ public class Launch extends CommandBase {
    
    @Override
    public void execute() {
+      localisation.setHive();
       turret.setSpeed(localisation.getDistHive());
       turret.setAngle(turret.getSpeed());
       
