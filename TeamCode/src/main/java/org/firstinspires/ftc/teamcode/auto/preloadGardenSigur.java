@@ -19,6 +19,7 @@ import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.commands.Launch;
 import org.firstinspires.ftc.teamcode.commands.Suck;
+import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
@@ -52,11 +53,6 @@ public class preloadGardenSigur extends LinearOpMode {
    private final Pose point5Start = poseFactory.of(87.4576, 118.0833, 0);
    private final Pose point5 = poseFactory.of(126.4861, 39.056, 60);
    private final Pose point5Control1 = poseFactory.of(131.4503, 104.4089, 0);
-   
-   // Pastreaza mecanismul de actualizare din Auto-ul deja functional.
-   // Daca LocalisationSubsystem NU apeleaza follower.update() in periodic
-   // sau in alta metoda apelata la fiecare bucla, seteaza false.
-   private static final boolean LOCALISATION_UPDATES_FOLLOWER = true;
    
    private static final long LAUNCH_TIME_MS = 3000;
    
@@ -119,17 +115,14 @@ public class preloadGardenSigur extends LinearOpMode {
       while (opModeIsActive()) {
          lopata.raise();
          
-         if (!LOCALISATION_UPDATES_FOLLOWER) {
-            follower.update();
-         }
-         
          CommandScheduler.getInstance().run();
+         PoseStorage.pose = follower.pose();
          Scheduler.execute();
          
-         double dist = localisation.getDistHive();
-         
-         telemetry.addData("dist", dist);
-         telemetry.addData("velocity: ", turret.targetVelocity);
+         telemetry.addData("x", follower.pose().x());
+         telemetry.addData("y", follower.pose().y());
+         telemetry.addData("heading", follower.pose().heading());
+         telemetry.addData("dist", localisation.getDistHive());
          
          if (follower.currentPath() != null) {
             telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());

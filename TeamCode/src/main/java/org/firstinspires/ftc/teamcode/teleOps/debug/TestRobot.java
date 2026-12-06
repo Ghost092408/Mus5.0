@@ -38,8 +38,10 @@ import com.seattlesolvers.solverslib.pedroCommand.TurnToCommand;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.Drawing;
+import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 
 import java.util.List;
+import java.util.Objects;
 
 @TeleOp
 @Configurable
@@ -72,8 +74,18 @@ public class TestRobot extends LinearOpMode {
       Follower follower;
       Drawing.init();
       
+      //setare pozitie dupa auto + convertire
       follower = Constants.create(hardwareMap);
-      follower.setPose(new Pose(0, 0));
+      if (PoseStorage.pose != null)
+         follower.setPose(
+            new Pose(
+               PoseStorage.pose.y(),
+               135 - PoseStorage.pose.x(),
+               PoseStorage.pose.heading() - Math.PI / 2
+            )
+         );
+      else
+         follower.setPose(PoseStorage.pose);
       follower.update();
       
       PIDFController controller = new PIDFController(kP, kI, kD, kF);
@@ -124,6 +136,9 @@ public class TestRobot extends LinearOpMode {
       CommandScheduler.getInstance().reset();
       
       waitForStart();
+      
+      //resetare pozitie din auto pentru urmatorul meci
+      PoseStorage.pose = null;
       
       while(opModeIsActive() && !isStopRequested()) {
          for(LynxModule hub : allHubs) {

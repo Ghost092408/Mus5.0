@@ -20,6 +20,7 @@ import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.commands.Launch;
 import org.firstinspires.ftc.teamcode.commands.Suck;
+import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
@@ -103,17 +104,21 @@ public class preloadGarden extends LinearOpMode {
       intake = new IntakeSubsystem(hardwareMap);
       localisation = new LocalisationSubsystem(hardwareMap);
       lopata = new LopataSubsystem(hardwareMap);
+      
       follower = localisation.getFollower();
       follower.setPose(start);
       follower.update();
       
-      
       waitForStart();
+      if (isStopRequested()) return;
+      
       schedule(autoRoutine());
       
       while (opModeIsActive()) {
          lopata.raise();
+         
          CommandScheduler.getInstance().run();
+         PoseStorage.pose = follower.pose();
          Scheduler.execute();
          
          telemetry.addData("x", follower.pose().x());

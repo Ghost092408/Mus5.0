@@ -19,7 +19,7 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.commands.Launch;
-import org.firstinspires.ftc.teamcode.commands.Suck;
+import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
@@ -33,7 +33,6 @@ public class shootSuport extends LinearOpMode {
    private LocalisationSubsystem localisation;
    private LopataSubsystem lopata;
    
-   
    private static final PoseFactory poseFactory = PoseFactory.degrees();
    
    private final Pose start = poseFactory.of(78.5953, 10.1253, 90);
@@ -43,7 +42,6 @@ public class shootSuport extends LinearOpMode {
    private final Pose path1Segment2End = poseFactory.of(84.0763, 20.3399, -90);
    private final Pose point2Start = poseFactory.of(84.0763, 20.3399, 270);
    private final Pose point2 = poseFactory.of(131.093, 22.8589, 90);
-   public static final Pose posauto1 = poseFactory.of(131.093, 22.8589, 90);
    private static final long LAUNCH_TIME_MS = 3000;
    
    private Command ivy(com.seattlesolvers.solverslib.command.Command command) {
@@ -70,7 +68,6 @@ public class shootSuport extends LinearOpMode {
          follow(follower, path1()),
          timedLaunch(),
          follow(follower, path2())
-      
       );
    }
    
@@ -79,27 +76,31 @@ public class shootSuport extends LinearOpMode {
       Scheduler.reset();
       CommandScheduler.getInstance().reset();
       
-      
       turret = new TurretSubsystem(hardwareMap);
       intake = new IntakeSubsystem(hardwareMap);
       localisation = new LocalisationSubsystem(hardwareMap);
       lopata = new LopataSubsystem(hardwareMap);
+      
       follower = localisation.getFollower();
       follower.setPose(start);
       follower.update();
       
       waitForStart();
+      if (isStopRequested()) return;
+      
       schedule(autoRoutine());
       
       while (opModeIsActive()) {
          lopata.raise();
+         
          CommandScheduler.getInstance().run();
+         PoseStorage.pose = follower.pose();
          Scheduler.execute();
+         
          telemetry.addData("x", follower.pose().x());
          telemetry.addData("y", follower.pose().y());
          telemetry.addData("heading", follower.pose().heading());
          telemetry.addData("dist", localisation.getDistHive());
-         telemetry.addData("velocity: ", turret.targetVelocity);
          
          if (follower.currentPath() != null) {
             telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());

@@ -12,12 +12,16 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
+import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 
 @Autonomous(name = "ParkRed", group = "Autonomous")
 public class ParkRed extends LinearOpMode {
    private Follower follower;
+   private LopataSubsystem lopata;
    
    private final PoseFactory poseFactory = PoseFactory.degrees().mirrorAroundPoint(70.75, 70.75);
    
@@ -32,6 +36,8 @@ public class ParkRed extends LinearOpMode {
    
    @Override
    public void runOpMode() {
+      lopata = new LopataSubsystem(hardwareMap);
+      
       Scheduler.reset();
       
       follower = Constants.create(hardwareMap);
@@ -39,10 +45,15 @@ public class ParkRed extends LinearOpMode {
       follower.update();
       
       waitForStart();
+      if (isStopRequested()) return;
+      
       schedule(autoRoutine());
       
       while (opModeIsActive()) {
-         follower.update();
+         lopata.raise();
+         
+         CommandScheduler.getInstance().run();
+         PoseStorage.pose = follower.pose();
          Scheduler.execute();
          
          telemetry.addData("x", follower.pose().x());
