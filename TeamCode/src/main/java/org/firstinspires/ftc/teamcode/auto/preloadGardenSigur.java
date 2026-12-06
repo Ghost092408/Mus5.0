@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.auto;
 
 import com.pedropathing.api.Paths;
-
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -22,6 +21,7 @@ import org.firstinspires.ftc.teamcode.commands.Launch;
 import org.firstinspires.ftc.teamcode.commands.Suck;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 
 @Autonomous(name = "preloadGardenSigur", group = "Autonomous")
@@ -30,8 +30,9 @@ public class preloadGardenSigur extends LinearOpMode {
    private TurretSubsystem turret;
    private IntakeSubsystem intake;
    private LocalisationSubsystem localisation;
+   private LopataSubsystem lopata;
    
-   private final PoseFactory poseFactory = PoseFactory.degrees();
+   private static final PoseFactory poseFactory = PoseFactory.degrees();
    
    private final Pose start = poseFactory.of(86.7434, 131.0706, -90);
    private final Pose path1 = poseFactory.of(87.111, 118.4471, -270);
@@ -43,7 +44,7 @@ public class preloadGardenSigur extends LinearOpMode {
    private final Pose point2Segment1End = poseFactory.of(107.1628, 131, 0);
    private final Pose point2Segment2Heading = poseFactory.of(107.1628, 131, 0);
    private final Pose point3Start = poseFactory.of(107.1628, 131, 0);
-   private final Pose point3 = poseFactory.of(131.0296, 131, 0);
+   private final Pose point3 = poseFactory.of(130.5296, 131, 0);
    private final Pose point4 = poseFactory.of(87.4576, 118.0833, 90);
    private final Pose point4Segment1Heading = poseFactory.of(87.4576, 118.0833, 0);
    private final Pose point4Segment2Start = poseFactory.of(87.4576, 118.0833, 0);
@@ -51,6 +52,11 @@ public class preloadGardenSigur extends LinearOpMode {
    private final Pose point5Start = poseFactory.of(87.4576, 118.0833, 0);
    private final Pose point5 = poseFactory.of(126.4861, 39.056, 60);
    private final Pose point5Control1 = poseFactory.of(131.4503, 104.4089, 0);
+   
+   // Pastreaza mecanismul de actualizare din Auto-ul deja functional.
+   // Daca LocalisationSubsystem NU apeleaza follower.update() in periodic
+   // sau in alta metoda apelata la fiecare bucla, seteaza false.
+   private static final boolean LOCALISATION_UPDATES_FOLLOWER = true;
    
    private static final long LAUNCH_TIME_MS = 3000;
    
@@ -69,7 +75,6 @@ public class preloadGardenSigur extends LinearOpMode {
       );
    }
    
-   // Autonomous routine
    public Command autoRoutine() {
       return sequential(
          deadline(
@@ -100,22 +105,30 @@ public class preloadGardenSigur extends LinearOpMode {
       turret = new TurretSubsystem(hardwareMap);
       intake = new IntakeSubsystem(hardwareMap);
       localisation = new LocalisationSubsystem(hardwareMap);
+      lopata = new LopataSubsystem(hardwareMap);
       
       follower = localisation.getFollower();
       follower.setPose(start);
       follower.update();
       
       waitForStart();
+      if (isStopRequested()) return;
+      
       schedule(autoRoutine());
       
       while (opModeIsActive()) {
+         lopata.raise();
+         
+         if (!LOCALISATION_UPDATES_FOLLOWER) {
+            follower.update();
+         }
+         
          CommandScheduler.getInstance().run();
          Scheduler.execute();
          
-         telemetry.addData("x", follower.pose().x());
-         telemetry.addData("y", follower.pose().y());
-         telemetry.addData("heading", follower.pose().heading());
-         telemetry.addData("dist", localisation.getDistHive());
+         double dist = localisation.getDistHive();
+         
+         telemetry.addData("dist", dist);
          telemetry.addData("velocity: ", turret.targetVelocity);
          
          if (follower.currentPath() != null) {

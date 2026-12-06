@@ -64,7 +64,7 @@ public class Test extends LinearOpMode {
    public static double kP = 0.0007;
    public static double kI = 0;
    public static double kD = 0;
-   public static double kF = 0.00041668;
+   public static double kF = 0.0004167;
    
    //idle intake speeds
    public static double idleInt = 0.3;

@@ -21,8 +21,8 @@ public class ParkRed extends LinearOpMode {
    
    private final PoseFactory poseFactory = PoseFactory.degrees().mirrorAroundPoint(70.75, 70.75);
    
-   private final Pose start = poseFactory.of(132.455, 10.4865, 90);
-   private final Pose forwardEnd = poseFactory.of(132.455, 18.1324, 90);
+   private final Pose start = poseFactory.of(10.6412, 131.4045, -90);
+   private final Pose forwardEnd = poseFactory.of(10.4948, 120.8398, -90);
    
    public Command autoRoutine() {
       return sequential(

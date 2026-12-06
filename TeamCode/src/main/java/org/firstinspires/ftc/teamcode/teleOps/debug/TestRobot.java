@@ -157,19 +157,26 @@ public class TestRobot extends LinearOpMode {
             );
          
          //relocalizare
+         if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up)
+         {
+            follower.setPose(new Pose(0,0,0));
+            sleep(200);
+         }
          if(previousGamepad1.dpad_left && !currentGamepad1.dpad_left){
+            //blue
             //cadran 1
             if(pose.x() < 72 && pose.y() < 72)
-               follower.setPose(new Pose(0, 0));
+               follower.setPose(new Pose(0, 0, 0));
             //cadran 2
             if(pose.x() > 72 && pose.y() < 72)
-               follower.setPose(new Pose(126, 0));
+               follower.setPose(new Pose(126, 0, 180));
+            //red
             //cadran 3
             if(pose.x() < 72 && pose.y() > 72)
-               follower.setPose(new Pose(0, 126));
+               follower.setPose(new Pose(126, 0, 180));
             //cadran 4
             if(pose.x() > 72 && pose.y() > 72)
-               follower.setPose(new Pose(126, 126));
+               follower.setPose(new Pose(0, 0, 0));
          }
          
          //distanta pana la hive
@@ -203,8 +210,8 @@ public class TestRobot extends LinearOpMode {
             intakeRState = !intakeRState;
          }
          if(intakeRState) {
-            intake.setPower(-1);
-            transfer.setPower(-1);
+            intake.setPower(-0.8);
+            transfer.setPower(-0.8);
          }
          
          //lopata

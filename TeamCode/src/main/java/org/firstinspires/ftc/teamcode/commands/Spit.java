@@ -18,8 +18,8 @@ public class Spit extends CommandBase {
    
    @Override
    public void execute() {
-      intake.setPowInt(-1);
-      intake.setPowTrans(-1);
+      intake.setPowInt(-0.8);
+      intake.setPowTrans(-0.8);
    }
    
    @Override

@@ -23,6 +23,7 @@ import org.firstinspires.ftc.teamcode.commands.Suck;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 
 @Autonomous(name = "preloadGarden", group = "Autonomous")
 public class preloadGarden extends LinearOpMode {
@@ -30,6 +31,7 @@ public class preloadGarden extends LinearOpMode {
    private TurretSubsystem turret;
    private IntakeSubsystem intake;
    private LocalisationSubsystem localisation;
+   private LopataSubsystem lopata;
    
    private final PoseFactory poseFactory = PoseFactory.degrees();
    
@@ -43,13 +45,14 @@ public class preloadGarden extends LinearOpMode {
    private final Pose point2Segment1End = poseFactory.of(107.1628, 131, 0);
    private final Pose point2Segment2Heading = poseFactory.of(107.1628, 131, 0);
    private final Pose point3Start = poseFactory.of(107.1628, 131, 0);
-   private final Pose point3 = poseFactory.of(131.0296, 131, 0);
+   private final Pose point3 = poseFactory.of(130.5296, 131, 0);
    private final Pose point4Start = poseFactory.of(130.7598, 133.083, 0);
    private final Pose point4 = poseFactory.of(90.1505, 18.6569, -80);
    private final Pose point4Control1 = poseFactory.of(116.0941, 111.2154, 0);
    private final Pose point4Control2 = poseFactory.of(127.0241, 46.2812, 0);
    private final Pose point5Start = poseFactory.of(90.1505, 18.6569, 0);
    private final Pose point5 = poseFactory.of(126.4252, 24.7203, 60);
+   public final Pose posauto2 = poseFactory.of(131.093, 22.8589, 90);
    
    private static final long LAUNCH_TIME_MS = 3000;
    
@@ -99,15 +102,17 @@ public class preloadGarden extends LinearOpMode {
       turret = new TurretSubsystem(hardwareMap);
       intake = new IntakeSubsystem(hardwareMap);
       localisation = new LocalisationSubsystem(hardwareMap);
-      
+      lopata = new LopataSubsystem(hardwareMap);
       follower = localisation.getFollower();
       follower.setPose(start);
       follower.update();
+      
       
       waitForStart();
       schedule(autoRoutine());
       
       while (opModeIsActive()) {
+         lopata.raise();
          CommandScheduler.getInstance().run();
          Scheduler.execute();
          
