@@ -99,4 +99,7 @@ public class CameraSubsystem extends SubsystemBase {
    public int BileRobot() {
       return bilerobot;
    }
+   public LLResult getRezultat() {
+      return camera.getLatestResult();
+   }
 }
