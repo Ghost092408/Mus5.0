@@ -47,12 +47,7 @@ public class TurretSubsystem {
    }
    
    public void setSpeed(double dist) {
-      double
-         dist2 = dist * dist,
-         dist3 = dist2 * dist,
-         dist4 = dist3 * dist;
-      
-      targetVelocity = 0.088546 * dist2 - 6.20472 * dist + 1551.63818;
+      targetVelocity = 1296.06123 * Math.pow(1.00326, dist);
       
       controller.setTolerance(25);
       if (!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
@@ -63,12 +58,7 @@ public class TurretSubsystem {
    }
    
    public void setAngle(double speed) {
-      double
-         ts2 = speed * speed,
-         ts3 = ts2 * speed,
-         ts4 = ts3 * speed;
-      
-      rampPos = -3.111878e-11 * ts4 + 1.374979e-7 * ts3 - 0.0002004935 * ts2 + 0.09657078 * speed;
+      rampPos = 0.000978596 * speed - 1.28736;
       
       limba.set(Math.clamp(rampPos, 0.105, 0.5));
    }
