@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.teleOps.debug;
 
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.flower;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleInt;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleTrans;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kP;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kI;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kD;
@@ -182,7 +181,7 @@ public class TestField extends LinearOpMode {
          if(transferState)
             transfer.setPower(1);
          else if(!intakeRState)
-            transfer.setPower(idleTrans);
+            transfer.setPower(0);
          
          //reverse intake & transfer
          if(previousGamepad1.b && !currentGamepad1.b) {

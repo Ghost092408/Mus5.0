@@ -37,27 +37,12 @@ public class Test extends LinearOpMode {
    //test localizare
    double dist;
    public static double headingTolerance = 2;
-   //coord hive1
-   //medium
-   public static double hive1xM = 60 - ROBOT_RADIUS;
-   public static double hive1yM = 59 - ROBOT_RADIUS;
-   //center
-   public static double hive1xC = 60 - ROBOT_RADIUS;
-   public static double hive1yC = 59 - ROBOT_RADIUS;
-   //far
-   public static double hive1xF = 60 - ROBOT_RADIUS;
-   public static double hive1yF = 59 - ROBOT_RADIUS;
-   
-   //coord hive2
-   //medium
-   public static double hive2xM = 60 - ROBOT_RADIUS;
-   public static double hive2yM = 59 - ROBOT_RADIUS;
-   //center
-   public static double hive2xC = 84 - ROBOT_RADIUS;
-   public static double hive2yC = 59 - ROBOT_RADIUS;
-   //far
-   public static double hive2xF = 60 - ROBOT_RADIUS;
-   public static double hive2yF = 59 - ROBOT_RADIUS;
+   //coord hive 1
+   public static double hive1xC = 85;
+   public static double hive1yC = 60;
+   //coord hive 2
+   public static double hive2xC = 85;
+   public static double hive2yC = 84;
    private static double angle = -1;
    
    //valori PIDF tureta
@@ -68,7 +53,6 @@ public class Test extends LinearOpMode {
    
    //idle intake speeds
    public static double idleInt = 0.3;
-   public static double idleTrans = -0.3;
    
    //lopata pozitii
    public static double rest = 0.5;
@@ -185,7 +169,7 @@ public class Test extends LinearOpMode {
          }
          
          rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
-//         lopata.setPosition(lopataPos);
+         lopata.setPosition(lopataPos);
          
          //distanta pana la hive
          if(pose.x() < 72)
@@ -220,7 +204,7 @@ public class Test extends LinearOpMode {
          if(transferState)
             transfer.setPower(1);
          else if(!transferStateR)
-            transfer.setPower(idleTrans);
+            transfer.setPower(0);
          
          if(previousGamepad1.y && !currentGamepad1.y) {
             transferState = false;
@@ -229,15 +213,7 @@ public class Test extends LinearOpMode {
          if(transferStateR)
             transfer.setPower(-1);
          else if(!transferState)
-            transfer.setPower(idleTrans);
-         
-         //lopata
-         if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
-            lopataState = !lopataState;
-         if(lopataState)
-            lopata.setPosition(flower);
-         else
-            lopata.setPosition(rest);
+            transfer.setPower(0);
          
          //turret
          if(previousGamepad1.right_bumper && !currentGamepad1.right_bumper) {

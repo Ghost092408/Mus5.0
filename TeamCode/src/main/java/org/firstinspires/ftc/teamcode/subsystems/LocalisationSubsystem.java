@@ -39,28 +39,18 @@ public class LocalisationSubsystem extends SubsystemBase {
    public Follower getFollower() { return follower; }
    
    public void setHive() {
-      Pose p = follower.pose();
-      Pose pose = new Pose(p.y(), 135 - p.x(), p.heading() - Math.PI / 2);
-      
-      hive2 = !(pose.x() < 72);
+      hive2 = follower.pose().y() >= 72;
    }
    
-   public double getDistHive(){
-      Pose p = follower.pose();
-      Pose pose = new Pose(p.y(), 135 - p.x(), p.heading() - Math.PI / 2);
-      
-      double x1 = pose.x();
-      double y1 = pose.y();
-      
+   public double getDistHive() {
+      Pose pose = follower.pose();
       double x2 = !hive2 ? hive1xC : hive2xC;
       double y2 = !hive2 ? hive1yC : hive2yC;
-      
-      return Math.sqrt((x2-x1) * (x2-x1) + (y2-y1) * (y2-y1));
+      return Math.hypot(x2 - pose.x(), y2 - pose.y());
    }
    
    public double getAngle (double x2, double y2) {
-      Pose p = follower.pose();
-      Pose pose = new Pose(p.y(), 135 - p.x(), p.heading() - Math.PI / 2);
+      Pose pose = follower.pose();
       
       double x1 = pose.x();
       double y1 = pose.y();

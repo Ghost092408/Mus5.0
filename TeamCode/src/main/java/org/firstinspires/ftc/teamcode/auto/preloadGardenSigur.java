@@ -116,13 +116,13 @@ public class preloadGardenSigur extends LinearOpMode {
          lopata.raise();
          
          CommandScheduler.getInstance().run();
-         PoseStorage.pose = follower.pose();
+         if (opModeIsActive())
+            PoseStorage.pose = follower.pose();
          Scheduler.execute();
          
          telemetry.addData("x", follower.pose().x());
          telemetry.addData("y", follower.pose().y());
          telemetry.addData("heading", follower.pose().heading());
-         telemetry.addData("dist", localisation.getDistHive());
          
          if (follower.currentPath() != null) {
             telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());

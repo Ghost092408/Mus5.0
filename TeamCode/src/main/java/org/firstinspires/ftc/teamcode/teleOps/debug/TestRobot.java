@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.teleOps.debug;
 
+import static org.firstinspires.ftc.teamcode.pedro.Drawing.ROBOT_RADIUS;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.flower;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleInt;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleTrans;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kP;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kI;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kD;
@@ -41,7 +41,6 @@ import org.firstinspires.ftc.teamcode.pedro.Drawing;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 
 import java.util.List;
-import java.util.Objects;
 
 @TeleOp
 @Configurable
@@ -77,15 +76,9 @@ public class TestRobot extends LinearOpMode {
       //setare pozitie dupa auto + convertire
       follower = Constants.create(hardwareMap);
       if (PoseStorage.pose != null)
-         follower.setPose(
-            new Pose(
-               PoseStorage.pose.y(),
-               135 - PoseStorage.pose.x(),
-               PoseStorage.pose.heading() - Math.PI / 2
-            )
-         );
-      else
          follower.setPose(PoseStorage.pose);
+      else
+         follower.setPose(new Pose(133.5, 9.8, Math.toRadians(90)));
       follower.update();
       
       PIDFController controller = new PIDFController(kP, kI, kD, kF);
@@ -138,7 +131,8 @@ public class TestRobot extends LinearOpMode {
       waitForStart();
       
       //resetare pozitie din auto pentru urmatorul meci
-      PoseStorage.pose = null;
+      if (opModeIsActive())
+         PoseStorage.pose = null;
       
       while(opModeIsActive() && !isStopRequested()) {
          for(LynxModule hub : allHubs) {
@@ -172,33 +166,40 @@ public class TestRobot extends LinearOpMode {
             );
          
          //relocalizare
-         if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up)
-         {
-            follower.setPose(new Pose(0,0,0));
+         if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up) {
+            follower.setPose(new Pose(135, 9, Math.toRadians(90)));
             sleep(200);
          }
          if(previousGamepad1.dpad_left && !currentGamepad1.dpad_left){
             //blue
             //cadran 1
-            if(pose.x() < 72 && pose.y() < 72)
-               follower.setPose(new Pose(0, 0, 0));
+            if(pose.x() > 72 && pose.y() < 72) {
+               follower.setPose(new Pose(135, 9, Math.toRadians(90)));
+               sleep(200);
+            }
             //cadran 2
-            if(pose.x() > 72 && pose.y() < 72)
-               follower.setPose(new Pose(126, 0, 180));
+            if(pose.x() > 72 && pose.y() > 72) {
+               follower.setPose(new Pose(135, 135, Math.toRadians(-90)));
+               sleep(200);
+            }
             //red
             //cadran 3
-            if(pose.x() < 72 && pose.y() > 72)
-               follower.setPose(new Pose(126, 0, 180));
+            if(pose.x() < 72 && pose.y() < 72) {
+               follower.setPose(new Pose(135, 135, Math.toRadians(-90)));
+               sleep(200);
+            }
             //cadran 4
-            if(pose.x() > 72 && pose.y() > 72)
-               follower.setPose(new Pose(0, 0, 0));
+            if(pose.x() < 72 && pose.y() > 72) {
+               follower.setPose(new Pose(135, 9, Math.toRadians(90)));
+               sleep(200);
+            }
          }
          
          //distanta pana la hive
-         if(pose.x() < 72)
-            dist = Math.sqrt((hive1xC-pose.x() - offsetX)*(hive1xC-pose.x() - offsetX)+(hive1yC-pose.y())*(hive1yC-pose.y()));
+         if(pose.y() < 72)
+            dist = Math.hypot(hive1xC - pose.x(), hive1yC - pose.y() - offsetX);
          else
-            dist = Math.sqrt((hive2xC-pose.x() + offsetX)*(hive2xC-pose.x() + offsetX)+(hive2yC-pose.y())*(hive2yC-pose.y()));
+            dist = Math.hypot(hive2xC - pose.x(), hive2yC - pose.y() + offsetX);
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -216,7 +217,7 @@ public class TestRobot extends LinearOpMode {
          if(transferState)
             transfer.setPower(1);
          else if(!intakeRState)
-            transfer.setPower(idleTrans);
+            transfer.setPower(0);
          
          //reverse intake & transfer
          if(previousGamepad1.b && !currentGamepad1.b) {
@@ -306,11 +307,11 @@ public class TestRobot extends LinearOpMode {
          
          //turn to hive
          if(lookState) {
-            if(pose.x() < 72) {
-               angle = Math.toDegrees(Math.atan2(hive1yC-pose.y(), hive1xC-pose.x() - offsetX));
+            if(pose.y() < 72) {
+               angle = Math.toDegrees(Math.atan2(hive1yC - pose.y() - offsetX, hive1xC - pose.x()));
                Drawing.drawPoint(hive1xC, hive1yC);
             } else {
-               angle = Math.toDegrees(Math.atan2(hive2yC-pose.y(), hive2xC-pose.x() + offsetX));
+               angle = Math.toDegrees(Math.atan2(hive2yC - pose.y() + offsetX, hive2xC - pose.x()));
                Drawing.drawPoint(hive2xC, hive2yC);
             }
             

@@ -1,11 +1,9 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleInt;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleTrans;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
@@ -32,7 +30,7 @@ public class IntakeSubsystem extends SubsystemBase {
    
    public void idle() {
       intake.set(idleInt);
-      transfer.set(idleTrans);
+      transfer.set(0);
    }
    
    public void stop() {
