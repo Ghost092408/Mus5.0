@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 
-@Autonomous(name = "preloadGardenSigur", group = "Autonomous")
+@Autonomous(name = "SupportRed", group = "Autonomous")
 public class SupportRed extends LinearOpMode {
    private Follower follower;
    private TurretSubsystem turret;
@@ -35,14 +35,12 @@ public class SupportRed extends LinearOpMode {
    
    private static final PoseFactory poseFactory = PoseFactory.degrees();
 
-   private final Pose start = poseFactory.of(62.8551, 131.3751, 90);
-   private final Pose startCuAruncareaPreload = poseFactory.of(62.6382, 110.9241, -270);
-   private final Pose startCuAruncareaPreloadSegment1Start = poseFactory.of(62.6382, 110.9241, -90);
-   private final Pose startCuAruncareaPreloadSegment1End = poseFactory.of(62.6382, 110.9241, -90);
-   private final Pose startCuAruncareaPreloadSegment2Start = poseFactory.of(62.6382, 110.9241, -90);
-   private final Pose startCuAruncareaPreloadSegment2End = poseFactory.of(62.6382, 110.9241, 90);
-   private final Pose park = poseFactory.of(14.2865, 116.8363, 0);
-   private final Pose parkControl1 = poseFactory.of(35.9803, 116.8621, 0);
+   private final Pose start = poseFactory.of(62.8551, 131.4062, -90);
+   private final Pose startCuAruncareaPreload = poseFactory.of(62.7465, 119.2662, -90);
+   private final Pose parkStart = poseFactory.of(62.7465, 119.2662, -90);
+   private final Pose park = poseFactory.of(15.6718, 116.4481, 0);
+   private final Pose parkControl1 = poseFactory.of(40.687, 110.749, 0);
+
    private static final long LAUNCH_TIME_MS = 3000;
    
    private Command ivy(com.seattlesolvers.solverslib.command.Command command) {
@@ -111,9 +109,10 @@ public class SupportRed extends LinearOpMode {
       }
    }
    public Path startCuAruncareaPreload() {
-      return Paths.line(start, startCuAruncareaPreload).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(startCuAruncareaPreloadSegment1Start, startCuAruncareaPreloadSegment1End)).until(1, Interpolator.linear(startCuAruncareaPreloadSegment2Start, startCuAruncareaPreloadSegment2End)));
+      return Paths.line(start, startCuAruncareaPreload).linear(start, startCuAruncareaPreload);
    }
 
    public Path park() {
-      return Paths.curve(startCuAruncareaPreload, parkControl1, park).constant(park);
-   }}
+      return Paths.curve(parkStart, parkControl1, park).linear(parkStart, park);
+   }
+}
