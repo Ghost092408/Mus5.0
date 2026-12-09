@@ -1,16 +1,15 @@
 package org.firstinspires.ftc.teamcode.teleOps.debug;
 
-import static org.firstinspires.ftc.teamcode.pedro.Drawing.ROBOT_RADIUS;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.flower;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleInt;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kP;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kI;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kD;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kF;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1xC;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1yC;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2xC;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2yC;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1x;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1y;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2x;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2y;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.headingTolerance;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.lopataPos;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.rest;
@@ -197,9 +196,9 @@ public class TestRobot extends LinearOpMode {
          
          //distanta pana la hive
          if(pose.y() < 72)
-            dist = Math.hypot(hive1xC - pose.x(), hive1yC - pose.y() - offsetX);
+            dist = Math.hypot(hive1x- pose.x(), hive1y- pose.y() - offsetX);
          else
-            dist = Math.hypot(hive2xC - pose.x(), hive2yC - pose.y() + offsetX);
+            dist = Math.hypot(hive2x- pose.x(), hive2y- pose.y() + offsetX);
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -308,11 +307,11 @@ public class TestRobot extends LinearOpMode {
          //turn to hive
          if(lookState) {
             if(pose.y() < 72) {
-               angle = Math.toDegrees(Math.atan2(hive1yC - pose.y() - offsetX, hive1xC - pose.x()));
-               Drawing.drawPoint(hive1xC, hive1yC);
+               angle = Math.toDegrees(Math.atan2(hive1y- pose.y() - offsetX, hive1x- pose.x()));
+               Drawing.drawPoint(hive1x, hive1y);
             } else {
-               angle = Math.toDegrees(Math.atan2(hive2yC - pose.y() + offsetX, hive2xC - pose.x()));
-               Drawing.drawPoint(hive2xC, hive2yC);
+               angle = Math.toDegrees(Math.atan2(hive2y- pose.y() + offsetX, hive2x- pose.x()));
+               Drawing.drawPoint(hive2x, hive2y);
             }
             
             angle = angle > 180 ? angle - 180 : 360 - (180 - angle);

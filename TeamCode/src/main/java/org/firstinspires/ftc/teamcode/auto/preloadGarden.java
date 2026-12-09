@@ -19,6 +19,7 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.commands.Launch;
+import org.firstinspires.ftc.teamcode.commands.LaunchNoTurn;
 import org.firstinspires.ftc.teamcode.commands.Suck;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
@@ -68,7 +69,7 @@ public class preloadGarden extends LinearOpMode {
    public Command timedLaunch() {
       return deadline(
          waitMs(LAUNCH_TIME_MS),
-         ivy(new Launch(turret, intake, localisation))
+         ivy(new LaunchNoTurn(turret, intake, localisation))
       );
    }
    
