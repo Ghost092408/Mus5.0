@@ -8,62 +8,112 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.pedropathing.paths.interpolator.Interpolator;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.commands.Launch;
+import org.firstinspires.ftc.teamcode.commands.Suck;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 
-@Autonomous(name = "ParkRed", group = "Autonomous")
+@Autonomous(name = "Parkred", group = "Autonomous")
 public class ParkRed extends LinearOpMode {
    private Follower follower;
+   private TurretSubsystem turret;
+   private IntakeSubsystem intake;
+   private LocalisationSubsystem localisation;
    private LopataSubsystem lopata;
-   
-   private final PoseFactory poseFactory = PoseFactory.degrees().mirrorAroundPoint(70.75, 70.75);
-   
-   private final Pose start = poseFactory.of(10.6412, 131.4045, -90);
-   private final Pose forwardEnd = poseFactory.of(10.4948, 120.8398, -90);
-   
-   public Command autoRoutine() {
-      return sequential(
-         follow(follower, forward())
+
+   private static final PoseFactory poseFactory = PoseFactory.degrees();
+
+   private final Pose start = poseFactory.of(62.8551, 131.3751, 90);
+   private final Pose startCuAruncareaPreload = poseFactory.of(62.6382, 110.9241, -270);
+   private final Pose startCuAruncareaPreloadSegment1Start = poseFactory.of(62.6382, 110.9241, -90);
+   private final Pose startCuAruncareaPreloadSegment1End = poseFactory.of(62.6382, 110.9241, -90);
+   private final Pose startCuAruncareaPreloadSegment2Start = poseFactory.of(62.6382, 110.9241, -90);
+   private final Pose startCuAruncareaPreloadSegment2End = poseFactory.of(62.6382, 110.9241, 90);
+   private final Pose park = poseFactory.of(14.2865, 116.8363, 0);
+   private final Pose parkControl1 = poseFactory.of(35.9803, 116.8621, 0);
+   private static final long LAUNCH_TIME_MS = 3000;
+
+   private Command ivy(com.seattlesolvers.solverslib.command.Command command) {
+      return Command.build()
+              .setStart(command::initialize)
+              .setExecute(command::execute)
+              .setDone(command::isFinished)
+              .setEnd(endCondition -> command.end(!command.isFinished()));
+   }
+
+   public Command timedLaunch() {
+      return deadline(
+              waitMs(LAUNCH_TIME_MS),
+              ivy(new Launch(turret, intake, localisation))
       );
    }
-   
+
+   public Command autoRoutine() {
+      return sequential(
+              deadline(
+                      waitMs(1000),
+                      ivy(new Suck(intake))
+              ),
+              follow(follower, startCuAruncareaPreload()),
+              timedLaunch(),
+              follow(follower, park()));}
+
+
    @Override
    public void runOpMode() {
-      lopata = new LopataSubsystem(hardwareMap);
-      
       Scheduler.reset();
-      
-      follower = Constants.create(hardwareMap);
+      CommandScheduler.getInstance().reset();
+
+      turret = new TurretSubsystem(hardwareMap);
+      intake = new IntakeSubsystem(hardwareMap);
+      localisation = new LocalisationSubsystem(hardwareMap);
+      lopata = new LopataSubsystem(hardwareMap);
+
+      follower = localisation.getFollower();
       follower.setPose(start);
       follower.update();
-      
+
       waitForStart();
       if (isStopRequested()) return;
-      
+
       schedule(autoRoutine());
-      
+
       while (opModeIsActive()) {
          lopata.raise();
-         
+
          CommandScheduler.getInstance().run();
-         PoseStorage.pose = follower.pose();
+         if (opModeIsActive())
+            PoseStorage.pose = follower.pose();
          Scheduler.execute();
-         
+
          telemetry.addData("x", follower.pose().x());
          telemetry.addData("y", follower.pose().y());
          telemetry.addData("heading", follower.pose().heading());
+
+         if (follower.currentPath() != null) {
+            telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
+            telemetry.addData("Path number", follower.pathIndex());
+         }
+
          telemetry.update();
       }
    }
-   
-   public Path forward() {
-      return Paths.line(start, forwardEnd).linear(start, forwardEnd);
+   public Path startCuAruncareaPreload() {
+      return Paths.line(start, startCuAruncareaPreload).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(startCuAruncareaPreloadSegment1Start, startCuAruncareaPreloadSegment1End)).until(1, Interpolator.linear(startCuAruncareaPreloadSegment2Start, startCuAruncareaPreloadSegment2End)));
    }
-}
+
+   public Path park() {
+      return Paths.curve(startCuAruncareaPreload, parkControl1, park).constant(park);
+   }}
