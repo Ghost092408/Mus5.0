@@ -35,6 +35,7 @@ import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.pedroCommand.TurnToCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.Drawing;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
@@ -107,7 +108,7 @@ public class TestRobot extends LinearOpMode {
       boolean turretAtTarget = false;
       boolean drivingState = true;
       boolean lookState = false;
-      boolean autoState = true;
+      boolean autoTurretState = true;
       boolean lopataState = false;
       double turretRampTime = 0;
       double dist;
@@ -211,7 +212,7 @@ public class TestRobot extends LinearOpMode {
             intake.setPower(idleInt);
          
          //transfer
-         if(!autoState && (previousGamepad1.y && !currentGamepad1.y))
+         if(!autoTurretState && (previousGamepad1.y && !currentGamepad1.y))
             transferState = !transferState;
          if(transferState)
             transfer.setPower(1);
@@ -237,10 +238,10 @@ public class TestRobot extends LinearOpMode {
          else
             lopata.setPosition(rest);
          
-         //auto & manual fire
-         if(previousGamepad1.left_bumper && !currentGamepad1.left_bumper)
-            autoState = !autoState;
-         if(autoState) {
+         //lansare auto
+         if(previousGamepad1.left_stick_button && !currentGamepad1.left_stick_button)
+            autoTurretState = !autoTurretState;
+         if(autoTurretState) {
             if(currentGamepad1.right_trigger > 0.5) {
                if(!turretState) {
                   double turretTolerance = 25;
@@ -263,20 +264,29 @@ public class TestRobot extends LinearOpMode {
                transferState = false;
             }
          }else {
-            if(previousGamepad1.right_bumper && !currentGamepad1.right_bumper) {
+            if(previousGamepad1.right_trigger > 0.5) {
                double turretTolerance = 25;
                controller.setTolerance(turretTolerance);
                
-               turretState = !turretState;
-               controller.reset();
-               if(turretState) {
-                  turretTimer.reset();
-                  turretAtTarget = false;
+               turretSpeed = 1540;
+               
+               rampPos = 0.000978596 * turretSpeed - 1.28736;
+               
+               if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
+               else controller.setPIDF(0, 0, 0, kF);
+               turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
+               turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
+               
+               rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
+               
+               if(!turretAtTarget && controller.atSetPoint()) {
+                  turretRampTime = turretTimer.seconds();
+                  turretAtTarget = true;
                }
+            }else {
+               turret.setPower(0);
+               turret2.setPower(0);
             }
-            
-            if(currentGamepad1.touchpad && !previousGamepad1.touchpad)
-               lookState = !lookState;
          }
          
          //tureta
@@ -339,6 +349,7 @@ public class TestRobot extends LinearOpMode {
          panelsTelemetry.addData("dist: ", dist);
          panelsTelemetry.addData("lopata: ", lopataState);
          panelsTelemetry.addData("lopataPos: ", lopataPos);
+         panelsTelemetry.addData("voltaj tureta: ", turret.getCurrent(CurrentUnit.AMPS));
          panelsTelemetry.update(telemetry);
       }
    }
