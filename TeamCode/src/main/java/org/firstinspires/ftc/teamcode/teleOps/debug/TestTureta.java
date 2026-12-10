@@ -17,6 +17,7 @@ import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.rest;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -48,8 +49,9 @@ public class TestTureta extends LinearOpMode {
    public static double turretSpeed = 0;
    public static double rampPos = 0.105;
    
-   //offset pentru inclinatie teren
-   public static double offsetX = 0;
+   //filmati in slow-mo ca sa va dati seama cat dureaza sa intre bilele in cos (sec)
+   //daca bilele merg prea in fata atunci creste variabila, invers scade
+   public static double flightTime = 0;
    
    public void runOpMode() throws InterruptedException {
       TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -165,7 +167,7 @@ public class TestTureta extends LinearOpMode {
          
          //tine tureta in fata robotului cand nu e folosita
          if(!turretState)
-            turetAng.setPosition(0);
+            turetAng.setPosition(0.5);
          
          //relocalizare
          if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up) {
@@ -197,11 +199,21 @@ public class TestTureta extends LinearOpMode {
             }
          }
          
-         //distanta pana la hive
-         if(pose.y() < 72)
-            dist = Math.hypot(hive1x- pose.x(), hive1y- pose.y() - offsetX);
-         else
-            dist = Math.hypot(hive2x- pose.x(), hive2y- pose.y() + offsetX);
+         //distanta pana la hive + compensare miscare
+         double hiveX, hiveY;
+         if(pose.y() < 72) {
+            hiveX = hive1x;
+            hiveY = hive1y;
+         } else {
+            hiveX = hive2x;
+            hiveY = hive2y;
+         }
+         
+         Velocity vel = follower.velocity();
+         double aimX = hiveX - vel.vx * flightTime;
+         double aimY = hiveY - vel.vy * flightTime;
+         
+         dist = Math.hypot(aimX - pose.x(), aimY - pose.y());
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -291,19 +303,14 @@ public class TestTureta extends LinearOpMode {
             
             //turn to hive
             if(lookState) {
-               if(pose.y() < 72) {
-                  angle = Math.toDegrees(Math.atan2(hive1y - pose.y() - offsetX, hive1x - pose.x()));
-                  Drawing.drawPoint(hive1x, hive1y);
-               } else {
-                  angle = Math.toDegrees(Math.atan2(hive2y - pose.y() + offsetX, hive2x - pose.x()));
-                  Drawing.drawPoint(hive2x, hive2y);
-               }
+               angle = Math.toDegrees(Math.atan2(aimY - pose.y(), aimX - pose.x()));
+               Drawing.drawPoint(aimX, aimY);
                
                //convertire din unghi de la robot in unghi de tureta
                angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()));
                
                //convertire in pozitie de servo
-               double turretPos = angle / 360;
+               double turretPos = 0.5 + angle / 360;
                if(turretPos < 0) turretPos += 1;
                if(turretPos > 1) turretPos -= 1;
                

@@ -48,9 +48,6 @@ public class TestRobot extends LinearOpMode {
    public static double turretSpeed = 0;
    public static double rampPos = 0.105;
    
-   //offset pentru inclinatie teren
-   public static double offsetX = 0;
-   
    public void runOpMode() throws InterruptedException {
       TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
       
@@ -196,9 +193,9 @@ public class TestRobot extends LinearOpMode {
          
          //distanta pana la hive
          if(pose.y() < 72)
-            dist = Math.hypot(hive1x- pose.x(), hive1y- pose.y() - offsetX);
+            dist = Math.hypot(hive1x- pose.x(), hive1y- pose.y());
          else
-            dist = Math.hypot(hive2x- pose.x(), hive2y- pose.y() + offsetX);
+            dist = Math.hypot(hive2x- pose.x(), hive2y- pose.y());
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -289,10 +286,10 @@ public class TestRobot extends LinearOpMode {
             //turn to hive
             if(lookState) {
                if(pose.y() < 72) {
-                  angle = Math.toDegrees(Math.atan2(hive1y - pose.y() - offsetX, hive1x - pose.x()));
+                  angle = Math.toDegrees(Math.atan2(hive1y - pose.y(), hive1x - pose.x()));
                   Drawing.drawPoint(hive1x, hive1y);
                } else {
-                  angle = Math.toDegrees(Math.atan2(hive2y - pose.y() + offsetX, hive2x - pose.x()));
+                  angle = Math.toDegrees(Math.atan2(hive2y - pose.y(), hive2x - pose.x()));
                   Drawing.drawPoint(hive2x, hive2y);
                }
                
