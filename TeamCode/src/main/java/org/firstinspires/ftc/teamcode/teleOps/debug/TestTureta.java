@@ -304,6 +304,7 @@ public class TestTureta extends LinearOpMode {
             //turn to hive
             if(lookState) {
                angle = Math.toDegrees(Math.atan2(aimY - pose.y(), aimX - pose.x()));
+               Drawing.drawPoint(hiveX, hiveY);
                Drawing.drawPoint(aimX, aimY);
                
                //convertire din unghi de la robot in unghi de tureta
