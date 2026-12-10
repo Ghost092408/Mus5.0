@@ -135,9 +135,8 @@ public class TestRobot extends LinearOpMode {
          PoseStorage.pose = null;
       
       while(opModeIsActive() && !isStopRequested()) {
-         for(LynxModule hub : allHubs) {
+         for(LynxModule hub : allHubs)
             hub.clearBulkCache();
-         }
          
          CommandScheduler.getInstance().run();
          
