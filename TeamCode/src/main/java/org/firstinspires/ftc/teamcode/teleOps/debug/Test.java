@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.teleOps.debug;
 
-import static org.firstinspires.ftc.teamcode.pedro.Drawing.ROBOT_RADIUS;
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -38,11 +36,11 @@ public class Test extends LinearOpMode {
    double dist;
    public static double headingTolerance = 2;
    //coord hive 1
-   public static double hive1xC = 85;
-   public static double hive1yC = 60;
+   public static double hive1x = 85;
+   public static double hive1y = 60;
    //coord hive 2
-   public static double hive2xC = 85;
-   public static double hive2yC = 84;
+   public static double hive2x = 85;
+   public static double hive2y = 84;
    private static double angle = -1;
    
    //valori PIDF tureta
@@ -173,9 +171,9 @@ public class Test extends LinearOpMode {
          
          //distanta pana la hive
          if(pose.x() < 72)
-            dist = Math.sqrt((hive1xC-pose.x())*(hive1xC-pose.x())+(hive1yC-pose.y())*(hive1yC-pose.y()));
+            dist = Math.sqrt((hive1x-pose.x())*(hive1x-pose.x())+(hive1y-pose.y())*(hive1y-pose.y()));
          else
-            dist = Math.sqrt((hive2xC-pose.x())*(hive2xC-pose.x())+(hive2yC-pose.y())*(hive2yC-pose.y()));
+            dist = Math.sqrt((hive2x-pose.x())*(hive2x-pose.x())+(hive2y-pose.y())*(hive2y-pose.y()));
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -260,11 +258,11 @@ public class Test extends LinearOpMode {
             lookState = !lookState;
          if(lookState) {
             if(pose.x() < 72) {
-               angle = Math.toDegrees(Math.atan2(hive1yC-pose.y(), hive1xC-pose.x()));
-               Drawing.drawPoint(hive1xC, hive1yC);
+               angle = Math.toDegrees(Math.atan2(hive1y-pose.y(), hive1x-pose.x()));
+               Drawing.drawPoint(hive1x, hive1y);
             } else {
-               angle = Math.toDegrees(Math.atan2(hive2yC-pose.y(), hive2xC-pose.x()));
-               Drawing.drawPoint(hive2xC, hive2yC);
+               angle = Math.toDegrees(Math.atan2(hive2y-pose.y(), hive2x-pose.x()));
+               Drawing.drawPoint(hive2x, hive2y);
             }
             
             angle = angle > 180 ? angle - 180 : 360 - (180 - angle);

@@ -19,6 +19,7 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.commands.Launch;
+import org.firstinspires.ftc.teamcode.commands.LaunchNoTurn;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
@@ -55,7 +56,7 @@ public class shootSuport extends LinearOpMode {
    public Command timedLaunch() {
       return deadline(
          waitMs(LAUNCH_TIME_MS),
-         ivy(new Launch(turret, intake, localisation))
+         ivy(new LaunchNoTurn(turret, intake, localisation))
       );
    }
    
@@ -94,7 +95,8 @@ public class shootSuport extends LinearOpMode {
          lopata.raise();
          
          CommandScheduler.getInstance().run();
-         PoseStorage.pose = follower.pose();
+         if (opModeIsActive())
+            PoseStorage.pose = follower.pose();
          Scheduler.execute();
          
          telemetry.addData("x", follower.pose().x());

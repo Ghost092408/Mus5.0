@@ -52,8 +52,11 @@ public class ParkBlue extends LinearOpMode {
       while (opModeIsActive()) {
          lopata.raise();
          
+         follower.update();
+         
          CommandScheduler.getInstance().run();
-         PoseStorage.pose = follower.pose();
+         if (opModeIsActive())
+            PoseStorage.pose = follower.pose();
          Scheduler.execute();
          
          telemetry.addData("x", follower.pose().x());

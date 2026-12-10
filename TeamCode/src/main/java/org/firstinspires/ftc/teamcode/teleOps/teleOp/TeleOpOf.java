@@ -1,16 +1,12 @@
 package org.firstinspires.ftc.teamcode.teleOps.teleOp;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.button.GamepadButton;
-import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.bylazar.telemetry.PanelsTelemetry;
@@ -20,8 +16,6 @@ import org.firstinspires.ftc.teamcode.commands.GetFlower;
 import org.firstinspires.ftc.teamcode.commands.Launch;
 import org.firstinspires.ftc.teamcode.commands.Spit;
 import org.firstinspires.ftc.teamcode.commands.Suck;
-import org.firstinspires.ftc.teamcode.commands.TurnToHive;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
@@ -44,6 +38,7 @@ public class TeleOpOf extends OpMode {
       IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
       TurretSubsystem turret = new TurretSubsystem(hardwareMap);
       LocalisationSubsystem localisation = new LocalisationSubsystem(hardwareMap);
+      LopataSubsystem lopata = new LopataSubsystem(hardwareMap);
       
       follower = localisation.getFollower();
       follower.setPose(new Pose(0, 0, 0));
@@ -55,10 +50,10 @@ public class TeleOpOf extends OpMode {
          .toggleWhenPressed( new Suck(intake) );
       new GamepadButton(gamepad, GamepadKeys.Button.CIRCLE)
          .toggleWhenPressed( new Spit(intake) );
-//      new GamepadButton(gamepad, GamepadKeys.Button.DPAD_DOWN)
-//         .toggleWhenPressed( new GetFlower(lopata) );
+      new GamepadButton(gamepad, GamepadKeys.Button.DPAD_DOWN)
+         .toggleWhenPressed( new GetFlower(lopata) );
       new GamepadButton(gamepad, GamepadKeys.Button.RIGHT_BUMPER)
-         .toggleWhenPressed( new Launch(turret, intake, localisation) );
+         .toggleWhenPressed( new Launch(follower, turret, intake, localisation) );
    }
    
    @Override
