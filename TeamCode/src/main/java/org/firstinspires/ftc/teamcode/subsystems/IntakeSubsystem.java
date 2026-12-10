@@ -28,10 +28,7 @@ public class IntakeSubsystem extends SubsystemBase {
    
    public void setPowTrans (double pow) { transfer.set(pow); }
    
-   public void idle() {
-      intake.set(idleInt);
-      transfer.set(0);
-   }
+   public void idle() { intake.set(idleInt); }
    
    public void stop() {
       intake.set(0);

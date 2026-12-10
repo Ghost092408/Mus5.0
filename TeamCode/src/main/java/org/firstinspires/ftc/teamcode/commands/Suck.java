@@ -17,9 +17,7 @@ public class Suck extends CommandBase {
    public void initialize() { telemetryM = PanelsTelemetry.INSTANCE.getTelemetry(); }
    
    @Override
-   public void execute() {
-      intake.setPowInt(1);
-   }
+   public void execute() { intake.setPowInt(1); }
    
    @Override
    public void end(boolean interrupted) { intake.idle(); }
