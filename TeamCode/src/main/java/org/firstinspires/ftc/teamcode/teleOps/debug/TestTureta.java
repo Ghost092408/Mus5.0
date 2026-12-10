@@ -10,7 +10,6 @@ import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1x;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1y;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2x;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2y;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.headingTolerance;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.lopataPos;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.rest;
 
@@ -30,13 +29,10 @@ import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.controller.PIDFController;
-import com.seattlesolvers.solverslib.pedroCommand.TurnToCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.Drawing;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
@@ -74,7 +70,7 @@ public class TestTureta extends LinearOpMode {
       Follower follower;
       Drawing.init();
       
-      //setare pozitie dupa auto + convertire
+      //setare pozitie dupa auto
       follower = Constants.create(hardwareMap);
       if (PoseStorage.pose != null)
          follower.setPose(PoseStorage.pose);
@@ -157,13 +153,14 @@ public class TestTureta extends LinearOpMode {
          //sistem de miscare
          if (previousGamepad1.touchpad && !currentGamepad1.touchpad)
             drivingState = !drivingState;
-         
          if (drivingState)
             follower.manual(
                -gamepad1.left_stick_y,
                -gamepad1.left_stick_x,
                -gamepad1.right_stick_x
             );
+         else
+            follower.manual(0, 0, 0);
          
          //tine tureta in fata robotului cand nu e folosita
          if(!turretState)
@@ -263,14 +260,12 @@ public class TestTureta extends LinearOpMode {
                   turretAtTarget = false;
                }
                
-               drivingState = false;
                lookState = true;
                turretState = true;
                
                if(turretAtTarget)
                   transferState = true;
             }else {
-               drivingState = true;
                lookState = false;
                turretState = false;
                transferState = false;
@@ -316,7 +311,8 @@ public class TestTureta extends LinearOpMode {
                if(turretPos > 1) turretPos -= 1;
                
                turetAng.setPosition(Math.clamp(turretPos, 0, 1));
-            }
+            }else
+               turetAng.setPosition(0.5);
          }else {
             if(previousGamepad1.right_trigger > 0.5) {
                double turretTolerance = 25;

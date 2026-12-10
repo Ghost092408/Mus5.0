@@ -70,7 +70,7 @@ public class TestRobot extends LinearOpMode {
       Follower follower;
       Drawing.init();
       
-      //setare pozitie dupa auto + convertire
+      //setare pozitie dupa auto
       follower = Constants.create(hardwareMap);
       if (PoseStorage.pose != null)
          follower.setPose(PoseStorage.pose);
