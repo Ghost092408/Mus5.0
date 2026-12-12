@@ -73,7 +73,7 @@ public class SupportwithFlower extends LinearOpMode {
                 timedLaunch(),
                 follow(follower, luareDinFloare()),
                 deadline(
-                        waitMs(800),
+                        waitMs(1000),
                         ivy(new Suck(intake))
                 ),
                 follow(follower,aruncareDeLaFloare()),
