@@ -48,9 +48,6 @@ public class TestRobot extends LinearOpMode {
    public static double turretSpeed = 0;
    public static double rampPos = 0.105;
    
-   //offset pentru inclinatie teren
-   public static double offsetX = 0;
-   
    public void runOpMode() throws InterruptedException {
       TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
       
@@ -73,7 +70,7 @@ public class TestRobot extends LinearOpMode {
       Follower follower;
       Drawing.init();
       
-      //setare pozitie dupa auto + convertire
+      //setare pozitie dupa auto
       follower = Constants.create(hardwareMap);
       if (PoseStorage.pose != null)
          follower.setPose(PoseStorage.pose);
@@ -135,9 +132,8 @@ public class TestRobot extends LinearOpMode {
          PoseStorage.pose = null;
       
       while(opModeIsActive() && !isStopRequested()) {
-         for(LynxModule hub : allHubs) {
+         for(LynxModule hub : allHubs)
             hub.clearBulkCache();
-         }
          
          CommandScheduler.getInstance().run();
          
@@ -197,9 +193,9 @@ public class TestRobot extends LinearOpMode {
          
          //distanta pana la hive
          if(pose.y() < 72)
-            dist = Math.hypot(hive1x- pose.x(), hive1y- pose.y() - offsetX);
+            dist = Math.hypot(hive1x- pose.x(), hive1y- pose.y());
          else
-            dist = Math.hypot(hive2x- pose.x(), hive2y- pose.y() + offsetX);
+            dist = Math.hypot(hive2x- pose.x(), hive2y- pose.y());
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -212,8 +208,6 @@ public class TestRobot extends LinearOpMode {
             intake.setPower(idleInt);
          
          //transfer
-         if(!autoTurretState && (previousGamepad1.y && !currentGamepad1.y))
-            transferState = !transferState;
          if(transferState)
             transfer.setPower(1);
          else if(!intakeRState)
@@ -263,13 +257,60 @@ public class TestRobot extends LinearOpMode {
                turretState = false;
                transferState = false;
             }
+            
+            //tureta
+            if(turretState) {
+               // LUT: distanta -> viteza.
+               turretSpeed = 1296.06123 * Math.pow(1.00326, dist);
+               
+               //  LUT: viteza -> pozitia rampei.
+               rampPos = 0.000978596 * turretSpeed - 1.28736;
+               
+               if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
+               else controller.setPIDF(0, 0, 0, kF);
+               turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
+               turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
+               
+               rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
+               
+               //ramp-up timer: marks the moment the flywheel first reaches target speed
+               if(!turretAtTarget && controller.atSetPoint()) {
+                  turretRampTime = turretTimer.seconds();
+                  turretAtTarget = true;
+               }
+            } else {
+               turret.setPower(0);
+               turret2.setPower(0);
+            }
+            
+            //turn to hive
+            if(lookState) {
+               if(pose.y() < 72) {
+                  angle = Math.toDegrees(Math.atan2(hive1y - pose.y(), hive1x - pose.x()));
+                  Drawing.drawPoint(hive1x, hive1y);
+               } else {
+                  angle = Math.toDegrees(Math.atan2(hive2y - pose.y(), hive2x - pose.x()));
+                  Drawing.drawPoint(hive2x, hive2y);
+               }
+               
+               angle = angle > 180 ? angle - 180 : 360 - (180 - angle);
+               
+               if(turnCommand == null) {
+                  turnCommand = new TurnToCommand(follower, angle, AngleUnit.DEGREES)
+                     .setHeadingTolerance(headingTolerance, AngleUnit.DEGREES);
+                  CommandScheduler.getInstance().schedule(turnCommand);
+               }
+            } else if(turnCommand != null) {
+               turnCommand.cancel();
+               turnCommand = null;
+               follower.stop();
+            }
          }else {
             if(previousGamepad1.right_trigger > 0.5) {
                double turretTolerance = 25;
                controller.setTolerance(turretTolerance);
                
-               turretSpeed = 1540;
-               
+               turretSpeed = 1500;
                rampPos = 0.000978596 * turretSpeed - 1.28736;
                
                if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
@@ -283,58 +324,14 @@ public class TestRobot extends LinearOpMode {
                   turretRampTime = turretTimer.seconds();
                   turretAtTarget = true;
                }
+               
+               if(controller.atSetPoint())
+                  transferState = true;
             }else {
                turret.setPower(0);
                turret2.setPower(0);
+               transferState = false;
             }
-         }
-         
-         //tureta
-         if(turretState) {
-            // LUT: distanta -> viteza.
-            turretSpeed = 1296.06123 * Math.pow(1.00326, dist);
-            
-            //  LUT: viteza -> pozitia rampei.
-            rampPos = 0.000978596 * turretSpeed - 1.28736;
-            
-            if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
-            else controller.setPIDF(0, 0, 0, kF);
-            turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
-            turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
-            
-            rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
-            
-            //ramp-up timer: marks the moment the flywheel first reaches target speed
-            if(!turretAtTarget && controller.atSetPoint()) {
-               turretRampTime = turretTimer.seconds();
-               turretAtTarget = true;
-            }
-         } else {
-            turret.setPower(0);
-            turret2.setPower(0);
-         }
-         
-         //turn to hive
-         if(lookState) {
-            if(pose.y() < 72) {
-               angle = Math.toDegrees(Math.atan2(hive1y- pose.y() - offsetX, hive1x- pose.x()));
-               Drawing.drawPoint(hive1x, hive1y);
-            } else {
-               angle = Math.toDegrees(Math.atan2(hive2y- pose.y() + offsetX, hive2x- pose.x()));
-               Drawing.drawPoint(hive2x, hive2y);
-            }
-            
-            angle = angle > 180 ? angle - 180 : 360 - (180 - angle);
-            
-            if(turnCommand == null) {
-               turnCommand = new TurnToCommand(follower, angle, AngleUnit.DEGREES)
-                  .setHeadingTolerance(headingTolerance, AngleUnit.DEGREES);
-               CommandScheduler.getInstance().schedule(turnCommand);
-            }
-         } else if(turnCommand != null) {
-            turnCommand.cancel();
-            turnCommand = null;
-            follower.stop();
          }
          
          //telemetry
@@ -349,7 +346,7 @@ public class TestRobot extends LinearOpMode {
          panelsTelemetry.addData("dist: ", dist);
          panelsTelemetry.addData("lopata: ", lopataState);
          panelsTelemetry.addData("lopataPos: ", lopataPos);
-         panelsTelemetry.addData("voltaj tureta: ", turret.getCurrent(CurrentUnit.AMPS));
+         panelsTelemetry.addData("auto: ", autoTurretState);
          panelsTelemetry.update(telemetry);
       }
    }

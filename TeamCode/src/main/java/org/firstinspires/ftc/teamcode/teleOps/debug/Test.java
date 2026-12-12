@@ -15,10 +15,7 @@ import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.seattlesolvers.solverslib.command.Command;
-import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.controller.PIDFController;
-import com.seattlesolvers.solverslib.pedroCommand.TurnToCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -53,14 +50,12 @@ public class Test extends LinearOpMode {
    public static double idleInt = 0.3;
    
    //lopata pozitii
-   public static double rest = 0.5;
-   public static double flower = 0.1;
+   public static double rest = 0;
+   public static double flower = 0;
    public static double lopataPos = 0;
    
    public void runOpMode() throws InterruptedException {
       TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
-      
-      Command turnCommand = null;
       
       DcMotorEx frontLeft = hardwareMap.get(DcMotorEx.class, "stangaFata");
       DcMotorEx frontRight = hardwareMap.get(DcMotorEx.class, "dreaptaFata");
@@ -72,6 +67,7 @@ public class Test extends LinearOpMode {
       DcMotorEx turret2 = hardwareMap.get(DcMotorEx.class, "turret2");
       
       ServoImplEx rampaAng = hardwareMap.get(ServoImplEx.class, "rampAng");
+      ServoImplEx turetAng = hardwareMap.get(ServoImplEx.class, "turretAng");
       ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
       
       VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
@@ -80,7 +76,7 @@ public class Test extends LinearOpMode {
       Drawing.init();
       
       follower = Constants.create(hardwareMap);
-      follower.setPose(new Pose(0, 0));
+      follower.setPose(new Pose(133.5, 9.8, Math.toRadians(90)));
       follower.update();
       
       PIDFController controller = new PIDFController(kP, kI, kD, kF);
@@ -108,9 +104,7 @@ public class Test extends LinearOpMode {
       boolean transferStateR = false;
       boolean turretState = false;
       boolean turretAtTarget = false;
-      boolean drivingState = true;
       boolean lookState = false;
-      boolean lopataState = false;
       double turretRampTime = 0;
       
       Gamepad currentGamepad1 = new Gamepad();
@@ -146,34 +140,24 @@ public class Test extends LinearOpMode {
          currentGamepad2.copy(gamepad2);
          
          //sistem de miscare
-         double y = -gamepad1.left_stick_y;
-         double x = gamepad1.left_stick_x * 1.1; // Counteract imperfect strafing
-         double rx = gamepad1.right_stick_x;
-         
-         double denominator = Math.max(Math.abs(y)+Math.abs(x)+Math.abs(rx), 1);
-         double frontLeftPower = (y+x+rx)/denominator;
-         double backLeftPower = (y-x+rx)/denominator;
-         double frontRightPower = (y-x-rx)/denominator;
-         double backRightPower = (y+x-rx)/denominator;
-         
-         //miscare
-         if(previousGamepad1.touchpad && !currentGamepad1.touchpad)
-            drivingState = !drivingState;
-         if(drivingState && !lookState) {
-            frontLeft.setPower(frontLeftPower);
-            backLeft.setPower(backLeftPower);
-            frontRight.setPower(frontRightPower);
-            backRight.setPower(backRightPower);
-         }
+         if (!lookState)
+            follower.manual(
+               -gamepad1.left_stick_y,
+               -gamepad1.left_stick_x,
+               -gamepad1.right_stick_x
+            );
+         else
+            follower.manual(0, 0, 0);
          
          rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
          lopata.setPosition(lopataPos);
          
          //distanta pana la hive
-         if(pose.x() < 72)
-            dist = Math.sqrt((hive1x-pose.x())*(hive1x-pose.x())+(hive1y-pose.y())*(hive1y-pose.y()));
+         //distanta pana la hive
+         if(pose.y() < 72)
+            dist = Math.hypot(hive1x- pose.x(), hive1y- pose.y());
          else
-            dist = Math.sqrt((hive2x-pose.x())*(hive2x-pose.x())+(hive2y-pose.y())*(hive2y-pose.y()));
+            dist = Math.hypot(hive2x- pose.x(), hive2y- pose.y());
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -257,28 +241,22 @@ public class Test extends LinearOpMode {
          if(currentGamepad1.touchpad && !previousGamepad1.touchpad)
             lookState = !lookState;
          if(lookState) {
-            if(pose.x() < 72) {
-               angle = Math.toDegrees(Math.atan2(hive1y-pose.y(), hive1x-pose.x()));
-               Drawing.drawPoint(hive1x, hive1y);
-            } else {
-               angle = Math.toDegrees(Math.atan2(hive2y-pose.y(), hive2x-pose.x()));
-               Drawing.drawPoint(hive2x, hive2y);
-            }
+            if(pose.y() < 72)
+               angle = Math.toDegrees(Math.atan2(hive1y - pose.y(), hive1x - pose.x()));
+            else
+               angle = Math.toDegrees(Math.atan2(hive2y - pose.y(), hive2x - pose.x()));
             
-            angle = angle > 180 ? angle - 180 : 360 - (180 - angle);
+            //convertire din unghi de la robot in unghi de tureta
+            angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()));
             
-            if(turnCommand == null) {
-               turnCommand = new TurnToCommand(follower, angle, AngleUnit.DEGREES)
-                  .setHeadingTolerance(headingTolerance, AngleUnit.DEGREES);
-               CommandScheduler.getInstance().schedule(turnCommand);
-            }
-         }else {
-            if(turnCommand != null) {
-               turnCommand.cancel();
-               turnCommand = null;
-            }
-            follower.stop();
-         }
+            //convertire in pozitie de servo
+            double turretPos = 0.5 + angle / 360;
+            if(turretPos < 0) turretPos += 1;
+            if(turretPos > 1) turretPos -= 1;
+            
+            turetAng.setPosition(Math.clamp(turretPos, 0, 1));
+         }else
+            turetAng.setPosition(0.5);
          
          //telemetry
          panelsTelemetry.addData("x: ", pose.x());
