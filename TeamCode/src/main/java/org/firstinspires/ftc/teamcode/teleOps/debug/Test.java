@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -27,7 +28,7 @@ import java.util.List;
 @Configurable
 public class Test extends LinearOpMode {
    public static double turretSpeed = 0;
-   public static double rampPos = 0.105;
+   public static double rampPos = 0;
    
    //test localizare
    double dist;
@@ -41,10 +42,10 @@ public class Test extends LinearOpMode {
    private static double angle = -1;
    
    //valori PIDF tureta
-   public static double kP = 0.0007;
+   public static double kP = 0.0016;
    public static double kI = 0;
    public static double kD = 0;
-   public static double kF = 0.0004167;
+   public static double kF = 0.00046;
    
    //idle intake speeds
    public static double idleInt = 0.3;
@@ -53,6 +54,12 @@ public class Test extends LinearOpMode {
    public static double rest = 0;
    public static double flower = 0;
    public static double lopataPos = 0;
+   
+   //camera pozitii
+   public static double idle = 0;
+   public static double hive = 0.1;
+   public static double balls = 0.34;
+   public static double camPos = 0;
    
    public void runOpMode() throws InterruptedException {
       TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -67,8 +74,9 @@ public class Test extends LinearOpMode {
       DcMotorEx turret2 = hardwareMap.get(DcMotorEx.class, "turret2");
       
       ServoImplEx rampaAng = hardwareMap.get(ServoImplEx.class, "rampAng");
-      ServoImplEx turetAng = hardwareMap.get(ServoImplEx.class, "turretAng");
+//      ServoImplEx turretAng = hardwareMap.get(ServoImplEx.class, "turretAng");
       ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
+      ServoImplEx camera = hardwareMap.get(ServoImplEx.class, "cum");
       
       VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
       
@@ -90,8 +98,6 @@ public class Test extends LinearOpMode {
       frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
       backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
       backRight.setDirection(DcMotorSimple.Direction.REVERSE);
-      turret.setDirection(DcMotorSimple.Direction.REVERSE);
-      turret2.setDirection(DcMotorSimple.Direction.REVERSE);
       
       turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
       turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -149,15 +155,15 @@ public class Test extends LinearOpMode {
          else
             follower.manual(0, 0, 0);
          
-         rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
+         rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
          lopata.setPosition(lopataPos);
+         camera.setPosition(camPos);
          
          //distanta pana la hive
-         //distanta pana la hive
          if(pose.y() < 72)
-            dist = Math.hypot(hive1x- pose.x(), hive1y- pose.y());
+            dist = Math.hypot(hive1x - pose.x(), hive1y - pose.y());
          else
-            dist = Math.hypot(hive2x- pose.x(), hive2y- pose.y());
+            dist = Math.hypot(hive2x - pose.x(), hive2y - pose.y());
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -201,7 +207,7 @@ public class Test extends LinearOpMode {
          if(previousGamepad1.right_bumper && !currentGamepad1.right_bumper) {
             double turretTolerance = 25;
             controller.setTolerance(turretTolerance);
-            
+
             turretState = !turretState;
             controller.reset();
             if(turretState) {
@@ -214,7 +220,7 @@ public class Test extends LinearOpMode {
             else controller.setPIDF(0, 0, 0, kF);
             turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
             turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
-            
+
             //ramp-up timer: marks the moment the flywheel first reaches target speed
             if(!turretAtTarget && controller.atSetPoint()) {
                turretRampTime = turretTimer.seconds();
@@ -224,7 +230,7 @@ public class Test extends LinearOpMode {
             turret.setPower(0);
             turret2.setPower(0);
          }
-         
+
          //modif viteza
          if(previousGamepad1.dpad_right && !currentGamepad1.dpad_right)
             turretSpeed += 20;
@@ -236,7 +242,13 @@ public class Test extends LinearOpMode {
             rampPos += 0.01;
          if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
             rampPos -= 0.01;
-         
+
+         //modif camera
+         if(previousGamepad1.left_stick_button && !currentGamepad1.left_stick_button)
+            camPos += 0.01;
+         if(previousGamepad1.right_stick_button && !currentGamepad1.right_stick_button)
+            camPos -= 0.01;
+
          //turn to hive
          if(currentGamepad1.touchpad && !previousGamepad1.touchpad)
             lookState = !lookState;
@@ -245,18 +257,17 @@ public class Test extends LinearOpMode {
                angle = Math.toDegrees(Math.atan2(hive1y - pose.y(), hive1x - pose.x()));
             else
                angle = Math.toDegrees(Math.atan2(hive2y - pose.y(), hive2x - pose.x()));
-            
+
             //convertire din unghi de la robot in unghi de tureta
             angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()));
-            
-            //convertire in pozitie de servo
+
+            //convertire in pozitie de servo (pos initial + unghi/nr total de grade)
             double turretPos = 0.5 + angle / 360;
             if(turretPos < 0) turretPos += 1;
             if(turretPos > 1) turretPos -= 1;
-            
-            turetAng.setPosition(Math.clamp(turretPos, 0, 1));
-         }else
-            turetAng.setPosition(0.5);
+
+//            turetAng.setPosition(Math.clamp(turretPos, 0, 1));
+         }
          
          //telemetry
          panelsTelemetry.addData("x: ", pose.x());
@@ -267,6 +278,8 @@ public class Test extends LinearOpMode {
          panelsTelemetry.addData("ramp angle", rampPos);
          panelsTelemetry.addData("turretSpeed: ", turretSpeed);
          panelsTelemetry.addData("viteza tureta: ", turret.getVelocity());
+         panelsTelemetry.addData("turret power: ", turret.getPower());
+         panelsTelemetry.addData("turretState: ", turretState);
          panelsTelemetry.addData("dist: ", dist);
          panelsTelemetry.update(telemetry);
       }
