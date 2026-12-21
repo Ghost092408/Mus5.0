@@ -43,7 +43,7 @@ import java.util.List;
 @Configurable
 public class TestTureta extends LinearOpMode {
    public static double turretSpeed = 0;
-   public static double rampPos = 0.105;
+   public static double rampPos = 0;
    
    //filmati in slow-mo ca sa va dati seama cat dureaza sa intre bilele in cos (sec)
    //daca bilele merg prea in fata atunci creste variabila, invers scade
@@ -90,8 +90,6 @@ public class TestTureta extends LinearOpMode {
       backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
       backRight.setDirection(DcMotorSimple.Direction.REVERSE);
       transfer.setDirection(DcMotorSimple.Direction.REVERSE);
-      turret.setDirection(DcMotorSimple.Direction.REVERSE);
-      turret2.setDirection(DcMotorSimple.Direction.REVERSE);
       
       turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
       turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -274,10 +272,10 @@ public class TestTureta extends LinearOpMode {
             //tureta
             if(turretState) {
                // LUT: distanta -> viteza.
-               turretSpeed = 1296.06123 * Math.pow(1.00326, dist);
+               turretSpeed = -0.14039 * dist * dist + 12.86939 * dist + 730.59679;
                
                //  LUT: viteza -> pozitia rampei.
-               rampPos = 0.000978596 * turretSpeed - 1.28736;
+               rampPos = 0.0000583333 * turretSpeed * turretSpeed - 0.109333 * turretSpeed + 51.53;
                
                if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
                else controller.setPIDF(0, 0, 0, kF);
@@ -319,14 +317,14 @@ public class TestTureta extends LinearOpMode {
                controller.setTolerance(turretTolerance);
                
                turretSpeed = 1500;
-               rampPos = 0.000978596 * turretSpeed - 1.28736;
+               rampPos = 0.0000583333 * turretSpeed * turretSpeed - 0.109333 * turretSpeed + 51.53;
                
                if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
                else controller.setPIDF(0, 0, 0, kF);
                turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                
-               rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
+               rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
                
                if(!turretAtTarget && controller.atSetPoint()) {
                   turretRampTime = turretTimer.seconds();

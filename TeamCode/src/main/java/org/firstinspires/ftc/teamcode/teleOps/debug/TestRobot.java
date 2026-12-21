@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode.teleOps.debug;
 
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.balls;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.flower;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idle;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleInt;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kP;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kI;
@@ -46,7 +49,7 @@ import java.util.List;
 @Configurable
 public class TestRobot extends LinearOpMode {
    public static double turretSpeed = 0;
-   public static double rampPos = 0.105;
+   public static double rampPos = 0;
    
    public void runOpMode() throws InterruptedException {
       TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -64,6 +67,7 @@ public class TestRobot extends LinearOpMode {
       
       ServoImplEx rampaAng = hardwareMap.get(ServoImplEx.class, "rampAng");
       ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
+      ServoImplEx camera = hardwareMap.get(ServoImplEx.class, "cum");
       
       VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
       
@@ -90,8 +94,6 @@ public class TestRobot extends LinearOpMode {
       backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
       backRight.setDirection(DcMotorSimple.Direction.REVERSE);
       transfer.setDirection(DcMotorSimple.Direction.REVERSE);
-      turret.setDirection(DcMotorSimple.Direction.REVERSE);
-      turret2.setDirection(DcMotorSimple.Direction.REVERSE);
       
       turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
       turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -161,6 +163,9 @@ public class TestRobot extends LinearOpMode {
                -gamepad1.right_stick_x
             );
          
+         if(!intakeState && !turretState)
+            camera.setPosition(idle);
+         
          //relocalizare
          if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up) {
             follower.setPose(new Pose(135, 9, Math.toRadians(90)));
@@ -193,14 +198,15 @@ public class TestRobot extends LinearOpMode {
          
          //distanta pana la hive
          if(pose.y() < 72)
-            dist = Math.hypot(hive1x- pose.x(), hive1y- pose.y());
+            dist = Math.hypot(hive1x - pose.x(), hive1y - pose.y());
          else
-            dist = Math.hypot(hive2x- pose.x(), hive2y- pose.y());
+            dist = Math.hypot(hive2x - pose.x(), hive2y - pose.y());
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
             intakeRState = false;
             intakeState = !intakeState;
+            camera.setPosition(balls);
          }
          if(intakeState)
             intake.setPower(1);
@@ -249,6 +255,8 @@ public class TestRobot extends LinearOpMode {
                lookState = true;
                turretState = true;
                
+               camera.setPosition(hive);
+               
                if(turretAtTarget && turnCommand != null && turnCommand.isFinished())
                   transferState = true;
             }else {
@@ -261,17 +269,17 @@ public class TestRobot extends LinearOpMode {
             //tureta
             if(turretState) {
                // LUT: distanta -> viteza.
-               turretSpeed = 1296.06123 * Math.pow(1.00326, dist);
+               turretSpeed = -0.14039 * dist * dist + 12.86939 * dist + 730.59679;
                
                //  LUT: viteza -> pozitia rampei.
-               rampPos = 0.000978596 * turretSpeed - 1.28736;
+               rampPos = 0.0000583333 * turretSpeed * turretSpeed - 0.109333 * turretSpeed + 51.53;
                
                if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
                else controller.setPIDF(0, 0, 0, kF);
                turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                
-               rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
+               rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
                
                //ramp-up timer: marks the moment the flywheel first reaches target speed
                if(!turretAtTarget && controller.atSetPoint()) {
@@ -311,14 +319,14 @@ public class TestRobot extends LinearOpMode {
                controller.setTolerance(turretTolerance);
                
                turretSpeed = 1500;
-               rampPos = 0.000978596 * turretSpeed - 1.28736;
+               rampPos = 0.0000583333 * turretSpeed * turretSpeed - 0.109333 * turretSpeed + 51.53;
                
                if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
                else controller.setPIDF(0, 0, 0, kF);
                turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                
-               rampaAng.setPosition(Math.clamp(rampPos, 0.105, 0.5));
+               rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
                
                if(!turretAtTarget && controller.atSetPoint()) {
                   turretRampTime = turretTimer.seconds();
