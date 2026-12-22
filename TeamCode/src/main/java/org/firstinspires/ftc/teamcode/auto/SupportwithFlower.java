@@ -71,10 +71,10 @@ public class SupportwithFlower extends LinearOpMode {
                 ),
                 follow(follower, startCuAruncareaPreload()),
                 timedLaunch(),       //arunca bilele in hive
-                follow(follower, luareDinFloare()),    //ia din floare
+                follow(follower, luareDinFloare()),    //se duce sa ia din floare
                 deadline(
-                        waitMs(1000),
-                        ivy(new Suck(intake))
+                        waitMs(1600),
+                        ivy(new Suck(intake))  //ia din floare timp de 1,6sec
                 ),
                 follow(follower,aruncareDeLaFloare()),
                 timedLaunch(),     //arunca bilele in hive (cele luate din floare)
