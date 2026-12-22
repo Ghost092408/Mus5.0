@@ -64,20 +64,20 @@ public class SupportwithFlower extends LinearOpMode {
 
     public Command autoRoutine() {
         return sequential(
-                waitMs(8000),
+                waitMs(8000),  //asteapta 8sec pana da alianta tip la hive
                 deadline(
                         waitMs(1000),
                         ivy(new Suck(intake))
                 ),
                 follow(follower, startCuAruncareaPreload()),
-                timedLaunch(),
-                follow(follower, luareDinFloare()),
+                timedLaunch(),       //arunca bilele in hive
+                follow(follower, luareDinFloare()),    //ia din floare
                 deadline(
                         waitMs(1000),
                         ivy(new Suck(intake))
                 ),
                 follow(follower,aruncareDeLaFloare()),
-                timedLaunch(),
+                timedLaunch(),     //arunca bilele in hive (cele luate din floare)
                 follow(follower, park())
         );
     }

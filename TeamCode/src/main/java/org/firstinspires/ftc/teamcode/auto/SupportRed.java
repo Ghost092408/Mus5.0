@@ -60,13 +60,15 @@ public class SupportRed extends LinearOpMode {
    
    public Command autoRoutine() {
       return sequential(
+              waitMs(8000), //asteapta 8sec pana da alianta tip la hive
          deadline(
             waitMs(1000),
             ivy(new Suck(intake))
          ),
          follow(follower, startCuAruncareaPreload()),
-         timedLaunch(),
-         follow(follower, park()));}
+         timedLaunch(),            //arunca bilele in hive
+         follow(follower, park())
+      );}
 
 
    @Override
