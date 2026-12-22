@@ -28,7 +28,7 @@ import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 
 @Autonomous(name = "preloadGarden", group = "Autonomous")
-public class preloadGarden extends LinearOpMode {
+public class  preloadGarden extends LinearOpMode {
    private Follower follower;
    private TurretSubsystem turret;
    private IntakeSubsystem intake;
