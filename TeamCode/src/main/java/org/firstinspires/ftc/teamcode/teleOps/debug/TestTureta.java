@@ -196,6 +196,7 @@ public class TestTureta extends LinearOpMode {
          
          //distanta pana la hive + compensare miscare
          double hiveX, hiveY;
+         
          if(pose.y() < 72) {
             hiveX = hive1x;
             hiveY = hive1y;

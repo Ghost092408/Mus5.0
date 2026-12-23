@@ -37,15 +37,19 @@ import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.pedroCommand.TurnToCommand;
+import com.seattlesolvers.solverslib.util.Timing;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.Drawing;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 import org.firstinspires.ftc.teamcode.subsystems.CameraSubsystem;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @TeleOp
 @Configurable
@@ -74,6 +78,8 @@ public class TestRobot extends LinearOpMode {
       ServoImplEx camera = hardwareMap.get(ServoImplEx.class, "cum");
       
       VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
+      
+      vedere = new CameraSubsystem(hardwareMap);
       
       Follower follower;
       Drawing.init();
@@ -113,9 +119,12 @@ public class TestRobot extends LinearOpMode {
       boolean lookState = false;
       boolean autoTurretState = true;
       boolean lopataState = false;
+      boolean relocState = false;
       double turretRampTime = 0;
       double dist;
       double angle = 0;
+      
+      Timing.Timer pipeTimer = new Timing.Timer(500, TimeUnit.MILLISECONDS);
       
       Gamepad currentGamepad1 = new Gamepad();
       Gamepad currentGamepad2 = new Gamepad();
@@ -156,6 +165,11 @@ public class TestRobot extends LinearOpMode {
          currentGamepad1.copy(gamepad1);
          currentGamepad2.copy(gamepad2);
          
+         //0 - rosu
+         //1 - albastru
+         if(!relocState)
+            vedere.alegcebilevreau(0);
+         
          //sistem de miscare
          if (previousGamepad1.touchpad && !currentGamepad1.touchpad)
             drivingState = !drivingState;
@@ -167,8 +181,8 @@ public class TestRobot extends LinearOpMode {
                -gamepad1.right_stick_x
             );
          
-         if(!intakeState && !turretState)
-            camera.setPosition(idle);
+         if(!turretState && !relocState)
+            camera.setPosition(balls);
          
          //relocalizare
          if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up) {
@@ -199,32 +213,28 @@ public class TestRobot extends LinearOpMode {
                sleep(200);
             }
          }
-         if (previousGamepad1.right_stick_button && !currentGamepad1.right_stick_button)
-         {
+         
+         //relocalizare cu camera
+         if (previousGamepad1.right_stick_button && !currentGamepad1.right_stick_button) {
+            relocState = true;
             vedere.alegcebilevreau(2);
+            pipeTimer.start();
             camera.setPosition(hive);
-            LLResult rezultat = vedere.getRezultat();
-
-            if (rezultat != null && rezultat.isValid()
-                    && rezultat.getPipelineIndex() == 2
-                    && rezultat.getBotposeTagCount() >= 2) {
-
-               Pose3D pozitie = rezultat.getBotpose();
-
-               if (pozitie != null) {
-                  double x = pozitie.getPosition().x / 0.0254;
-                  double y = pozitie.getPosition().y / 0.0254;
-
-                  double heading = pozitie.getOrientation()
-                          .getYaw(AngleUnit.RADIANS);
-
-                  telemetry.addData("Camera X", x);
-                  telemetry.addData("Camera Y", y);
-                  telemetry.addData("Camera Heading",
-                          Math.toDegrees(heading));
-               }
-            }
          }
+         
+         if (relocState && pipeTimer.done()) {
+            LLResult rezultat = vedere.getRezultat();
+            
+            if (rezultat != null && rezultat.getBotposeTagCount() >= 2) {
+               Pose3D pozitie = rezultat.getBotpose();
+               Position p = pozitie.getPosition().toUnit(DistanceUnit.INCH);
+               double heading = pozitie.getOrientation().getYaw(AngleUnit.RADIANS);
+               
+               follower.setPose(new Pose(p.y + 72, 72 - p.x, heading - Math.PI / 2));
+            }
+            relocState = false;
+         }
+         
          //distanta pana la hive
          if(pose.y() < 72)
             dist = Math.hypot(hive1x - pose.x(), hive1y - pose.y());
@@ -235,12 +245,15 @@ public class TestRobot extends LinearOpMode {
          if(previousGamepad1.a && !currentGamepad1.a) {
             intakeRState = false;
             intakeState = !intakeState;
-            camera.setPosition(balls);
          }
          if(intakeState)
             intake.setPower(1);
          else if(!intakeRState)
             intake.setPower(idleInt);
+         
+         //opreste intake odata ce avem nr maxim de bile
+         if(vedere.NrBile() >= 4)
+            intakeState = false;
          
          //transfer
          if(transferState)
