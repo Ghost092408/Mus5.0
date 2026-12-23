@@ -35,32 +35,32 @@ public class SoloFullFărăCameră extends LinearOpMode {
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(54.5, 9.97, 90);
-    private final Pose mergLansezPreload = poseFactory.of(54.5194, 19.9253, 89.8883);
+    private final Pose start = poseFactory.of(54.6363, 10.0936, 90);
+    private final Pose mergLansezPreload = poseFactory.of(54.5194, 19.9253, 90.6809);
     private final Pose luamGardenStart = poseFactory.of(54.5194, 19.9253, 180);
-    private final Pose luamGarden = poseFactory.of(12.9298, 8.2486, 180);
-    private final Pose luamGardenControl1 = poseFactory.of(45.04, 8.6212, 0);
-    private final Pose mergLansezGarden = poseFactory.of(44.2706, 119.5169, 90);
-    private final Pose mergLansezGardenControl1 = poseFactory.of(17.2631, 26.6559, 0);
-    private final Pose mergLansezGardenControl2 = poseFactory.of(25.3542, 104.4484, 0);
-    private final Pose mergLansezGardenSegment1Start = poseFactory.of(44.2706, 119.5169, -180);
-    private final Pose mergLansezGardenSegment1End = poseFactory.of(44.2706, 119.5169, -180);
-    private final Pose mergLansezGardenSegment2Start = poseFactory.of(44.2706, 119.5169, 180);
-    private final Pose mergLansezGardenSegment2End = poseFactory.of(44.2706, 119.5169, 90);
-    private final Pose iauFloareSiOLansezDupaDinAcelasiPunct = poseFactory.of(44.26, 125.3957, 90.1034);
-    private final Pose verificDacaAmDatTiltStart = poseFactory.of(44.26, 125.3957, 90);
-    private final Pose verificDacaAmDatTilt = poseFactory.of(50.7041, 119.2892, 90);
-    private final Pose verificDacaAmDatTiltControl1 = poseFactory.of(52.5022, 120.9369, 0);
-    private final Pose luareDinFloareStart = poseFactory.of(50.7041, 119.2892, 180);
-    private final Pose luareDinFloare = poseFactory.of(18.8694, 49.7773, 180);
-    private final Pose luareDinFloareControl1 = poseFactory.of(20.2071, 127.0463, 0);
-    private final Pose luareDinFloareControl2 = poseFactory.of(44.4571, 45.6174, 0);
-    private final Pose aruncareDinFloareStart = poseFactory.of(18.8694, 49.7773, 180);
-    private final Pose aruncareDinFloare = poseFactory.of(53.9416, 21.0571, 180);
-    private final Pose parkStart = poseFactory.of(53.9416, 21.0571, 0);
-    private final Pose park = poseFactory.of(10.9088, 93.8117, 0);
-    private final Pose parkControl1 = poseFactory.of(42.0582, 33.3343, 0);
-    private final Pose parkControl2 = poseFactory.of(11.5784, 52.6764, 0);
+    private final Pose luamGarden = poseFactory.of(11.8287, 7.9771, 180);
+    private final Pose luamGardenControl1 = poseFactory.of(43.024, 8.8108, 0);
+    private final Pose mergLansezGarden = poseFactory.of(43.9958, 119.9737, 90);
+    private final Pose mergLansezGardenControl1 = poseFactory.of(13.7269, 34.4028, 0);
+    private final Pose mergLansezGardenControl2 = poseFactory.of(31.0665, 114.2899, 0);
+    private final Pose mergLansezGardenSegment1Start = poseFactory.of(43.9958, 119.9737, -180);
+    private final Pose mergLansezGardenSegment1End = poseFactory.of(43.9958, 119.9737, -180);
+    private final Pose mergLansezGardenSegment2Start = poseFactory.of(43.9958, 119.9737, 180);
+    private final Pose mergLansezGardenSegment2End = poseFactory.of(43.9958, 119.9737, 90);
+    private final Pose iauFloareSiOLansezDupaDinAcelasiPunct = poseFactory.of(44.3386, 123.841, 84.9345);
+    private final Pose verificDacaAmDatTiltStart = poseFactory.of(44.3386, 123.841, 0);
+    private final Pose verificDacaAmDatTilt = poseFactory.of(55.9998, 109.6751, 0);
+    private final Pose verificDacaAmDatTiltControl1 = poseFactory.of(57.7044, 114.9282, 0);
+    private final Pose luareDinFloareStart = poseFactory.of(55.9998, 109.6751, 0);
+    private final Pose luareDinFloare = poseFactory.of(16.8313, 44.9462, 0);
+    private final Pose luareDinFloareControl1 = poseFactory.of(12.6451, 118.8133, 0);
+    private final Pose luareDinFloareControl2 = poseFactory.of(42.7949, 40.9926, 0);
+    private final Pose aruncareDinFloareStart = poseFactory.of(16.8313, 44.9462, 0);
+    private final Pose aruncareDinFloare = poseFactory.of(54.9399, 19.6241, 0);
+    private final Pose parkStart = poseFactory.of(54.9399, 19.6241, 0);
+    private final Pose park = poseFactory.of(11.9449, 92.877, 0);
+    private final Pose parkControl1 = poseFactory.of(20.8399, 36.4671, 0);
+
     private static final long LAUNCH_TIME_MS = 3000;
 
     private Command ivy(com.seattlesolvers.solverslib.command.Command command) {
@@ -179,6 +179,6 @@ public class SoloFullFărăCameră extends LinearOpMode {
     }
 
     public Path park() {
-        return Paths.curve(parkStart, parkControl1, parkControl2, park).linear(parkStart, park);
+        return Paths.curve(parkStart, parkControl1, park).linear(parkStart, park);
     }
 }
