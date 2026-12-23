@@ -7,6 +7,8 @@ import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kI;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kP;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.Range;
@@ -15,39 +17,48 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+
 @Configurable
 public class TurretSubsystem {
+   private final Follower follower;
+   
    private final MotorEx flywheel;
    private final MotorEx flywheel2;
    
    private final ServoEx limba;
+   private final ServoEx turretAng;
+   private final ServoEx turretAng2;
    
    VoltageSensor battery;
    
    public double targetVelocity = 0;
-   public double rampPos = 0.105;
+   public double rampPos = 0;
    
    //schimbat valori din test
    PIDFController controller = new PIDFController(kP, kI, kD, kF);
    
    public TurretSubsystem(HardwareMap hardwareMap) {
+      follower = Constants.create(hardwareMap);
+      
       flywheel = new MotorEx(hardwareMap, "turret");
       flywheel2 = new MotorEx(hardwareMap, "turret2");
       
       limba = new ServoEx(hardwareMap, "rampAng");
+      turretAng = new ServoEx(hardwareMap, "turretAng");
+      turretAng2 = new ServoEx(hardwareMap, "turretAng2");
       
       battery = hardwareMap.voltageSensor.iterator().next();
       
       flywheel.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
       
       flywheel.setRunMode(Motor.RunMode.RawPower);
-      
-      flywheel.setInverted(true);
-      flywheel2.setInverted(true);
    }
    
    public void setSpeed(double dist) {
-      targetVelocity = 1296.06123 * Math.pow(1.00326, dist);
+      // LUT: distanta -> viteza.
+      targetVelocity = -0.14039 * dist * dist + 12.86939 * dist + 730.59679;
       
       controller.setTolerance(25);
       if (!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
@@ -58,9 +69,23 @@ public class TurretSubsystem {
    }
    
    public void setAngle(double speed) {
-      rampPos = 0.000978596 * speed - 1.28736;
+      //  LUT: viteza -> pozitia rampei.
+      rampPos = 0.0000583333 * speed * speed - 0.109333 * speed + 51.53;
       
-      limba.set(Math.clamp(rampPos, 0.105, 0.5));
+      limba.set(Math.clamp(rampPos, 0, 0.7));
+   }
+   
+   public void turn(double angle) {
+      Pose pose = follower.pose();
+      
+      //convertire din unghi de la robot in unghi de tureta
+      angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()) - 180);
+      
+      //convertire in pozitie de servo (pos initial + unghi/nr total de grade)
+      double turretPos = 0.5 + angle / 240;
+      
+      turretAng.set(Math.clamp(turretPos, 0, 1));
+      turretAng2.set(Math.clamp(turretPos, 0, 1));
    }
    
    public boolean atSpeed() {

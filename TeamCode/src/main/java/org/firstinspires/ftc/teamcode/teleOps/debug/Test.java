@@ -29,7 +29,7 @@ import java.util.List;
 public class Test extends LinearOpMode {
    public static double turretSpeed = 0;
    public static double rampPos = 0;
-   public static double turretPos = 0;
+   public static double turretPos = 0.5;
    
    //test localizare
    double dist;
@@ -54,7 +54,7 @@ public class Test extends LinearOpMode {
    //lopata pozitii
    public static double rest = 0;
    public static double flower = 0;
-   public static double lopataPos = 0;
+   public static double lopataPos = 0.3;
    
    //camera pozitii
    public static double idle = 0;
@@ -76,6 +76,7 @@ public class Test extends LinearOpMode {
       
       ServoImplEx rampaAng = hardwareMap.get(ServoImplEx.class, "rampAng");
       ServoImplEx turretAng = hardwareMap.get(ServoImplEx.class, "turretAng");
+      ServoImplEx turretAng2 = hardwareMap.get(ServoImplEx.class, "turretAng2");
       ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
       ServoImplEx camera = hardwareMap.get(ServoImplEx.class, "cum");
       
@@ -145,25 +146,32 @@ public class Test extends LinearOpMode {
          currentGamepad2.copy(gamepad2);
          
          //sistem de miscare
-         if (!lookState)
-            follower.manual(
-               -gamepad1.left_stick_y,
-               -gamepad1.left_stick_x,
-               -gamepad1.right_stick_x
-            );
-         else
-            follower.manual(0, 0, 0);
+         follower.manual(
+            -gamepad1.left_stick_y,
+            -gamepad1.left_stick_x,
+            -gamepad1.right_stick_x
+         );
          
          rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
          lopata.setPosition(lopataPos);
          camera.setPosition(camPos);
-         turretAng.setPosition(turretPos);
+         if(!lookState) {
+            turretAng.setPosition(turretPos);
+            turretAng2.setPosition(turretPos);
+         }
          
          //distanta pana la hive
-         if(pose.y() < 72)
-            dist = Math.hypot(hive1x - pose.x(), hive1y - pose.y());
-         else
-            dist = Math.hypot(hive2x - pose.x(), hive2y - pose.y());
+         double hiveX, hiveY;
+         
+         if(pose.y() < 72) {
+            hiveX = hive1x;
+            hiveY = hive1y;
+         } else {
+            hiveX = hive2x;
+            hiveY = hive2y;
+         }
+         
+         dist = Math.hypot(hiveX - pose.x(), hiveY - pose.y());
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -244,24 +252,23 @@ public class Test extends LinearOpMode {
             rampPos -= 0.01;
 
          //turn to hive
-//         if(currentGamepad1.touchpad && !previousGamepad1.touchpad)
-//            lookState = !lookState;
-//         if(lookState) {
-//            if(pose.y() < 72)
-//               angle = Math.toDegrees(Math.atan2(hive1y - pose.y(), hive1x - pose.x()));
-//            else
-//               angle = Math.toDegrees(Math.atan2(hive2y - pose.y(), hive2x - pose.x()));
-//
-//            //convertire din unghi de la robot in unghi de tureta
-//            angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()));
-//
-//            //convertire in pozitie de servo (pos initial + unghi/nr total de grade)
-//            double turretPos = 0.5 + angle / 360;
-//            if(turretPos < 0) turretPos += 1;
-//            if(turretPos > 1) turretPos -= 1;
-//
-//            turretAng.setPosition(Math.clamp(turretPos, 0, 1));
-//         }
+         if(currentGamepad1.touchpad && !previousGamepad1.touchpad)
+            lookState = !lookState;
+         if(lookState) {
+            //unghiul dintre robot si hive
+            angle = Math.toDegrees(Math.atan2(hiveY - pose.y(), hiveX - pose.x()));
+
+            //convertire din unghi de la robot in unghi de tureta
+            angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()) - 180);
+            
+            //convertire in pozitie de servo (pos initial + unghi/nr total de grade), daca nu e in dead-zone
+            if(!(angle >= 150 || angle <= -150))
+               turretPos = 0.5 + angle / 240;
+            else turretPos = 0.5;
+
+            turretAng.setPosition(Math.clamp(turretPos, 0, 1));
+            turretAng2.setPosition(Math.clamp(turretPos, 0, 1));
+         }
          
          //telemetry
          panelsTelemetry.addData("x: ", pose.x());
@@ -274,6 +281,7 @@ public class Test extends LinearOpMode {
          panelsTelemetry.addData("viteza tureta: ", turret.getVelocity());
          panelsTelemetry.addData("turret power: ", turret.getPower());
          panelsTelemetry.addData("turretState: ", turretState);
+         panelsTelemetry.addData("TurretPos: ", turretPos);
          panelsTelemetry.addData("dist: ", dist);
          panelsTelemetry.update(telemetry);
       }

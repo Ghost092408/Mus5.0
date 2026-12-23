@@ -24,8 +24,6 @@ public class Launch extends CommandBase {
    private final TurretSubsystem turret;
    private final LocalisationSubsystem localisation;
    
-   private TurnToCommand turnCommand;
-   
    private TelemetryManager telemetryM;
    
    public Launch(Follower follower, TurretSubsystem turret, IntakeSubsystem intake, LocalisationSubsystem localisation) {
@@ -39,18 +37,7 @@ public class Launch extends CommandBase {
    public void initialize() {
       telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
       
-      Pose pose = follower.pose();
-      
       localisation.setHive();
-      
-      double x = (pose.x() < 72) ? hive1x : hive2x;
-      double y = (pose.x() < 72) ? hive1y : hive2y;
-      
-      double targetAngle = localisation.getAngle(x, y);
-      
-      turnCommand = new TurnToCommand(follower, targetAngle, AngleUnit.DEGREES)
-         .setHeadingTolerance(headingTolerance, AngleUnit.DEGREES);
-      turnCommand.initialize();
    }
    
    @Override
@@ -58,11 +45,9 @@ public class Launch extends CommandBase {
       turret.setSpeed(localisation.getDistHive());
       turret.setAngle(turret.getSpeed());
       
-      if (turnCommand != null) {
-         turnCommand.execute();
-      }
+      turret.turn(localisation.getAngle());
       
-      if (turret.atSpeed() && turnCommand.isFinished()) {
+      if (turret.atSpeed()) {
          intake.setPowInt(1);
          intake.setPowTrans(1);
       }
