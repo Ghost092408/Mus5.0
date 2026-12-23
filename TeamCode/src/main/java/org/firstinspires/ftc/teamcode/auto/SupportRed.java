@@ -32,7 +32,7 @@ public class SupportRed extends LinearOpMode {
    private IntakeSubsystem intake;
    private LocalisationSubsystem localisation;
    private LopataSubsystem lopata;
-   
+
    private static final PoseFactory poseFactory = PoseFactory.degrees();
 
    private final Pose start = poseFactory.of(62.8551, 131.4062, -90);
@@ -42,32 +42,32 @@ public class SupportRed extends LinearOpMode {
    private final Pose parkControl1 = poseFactory.of(40.687, 110.749, 0);
 
    private static final long LAUNCH_TIME_MS = 3000;
-   
+
    private Command ivy(com.seattlesolvers.solverslib.command.Command command) {
       return Command.build()
-         .setStart(command::initialize)
-         .setExecute(command::execute)
-         .setDone(command::isFinished)
-         .setEnd(endCondition -> command.end(!command.isFinished()));
+              .setStart(command::initialize)
+              .setExecute(command::execute)
+              .setDone(command::isFinished)
+              .setEnd(endCondition -> command.end(!command.isFinished()));
    }
-   
+
    public Command timedLaunch() {
       return deadline(
-         waitMs(LAUNCH_TIME_MS),
-         ivy(new Launch(turret, intake, localisation))
+              waitMs(LAUNCH_TIME_MS),
+              ivy(new Launch(turret, intake, localisation))
       );
    }
-   
+
    public Command autoRoutine() {
       return sequential(
               waitMs(8000), //asteapta 8sec pana da alianta tip la hive
-         deadline(
-            waitMs(1000),
-            ivy(new Suck(intake))
-         ),
-         follow(follower, startCuAruncareaPreload()),
-         timedLaunch(),            //arunca bilele in hive
-         follow(follower, park())
+              deadline(
+                      waitMs(1000),
+                      ivy(new Suck(intake))
+              ),
+              follow(follower, startCuAruncareaPreload()),
+              timedLaunch(),            //arunca bilele in hive
+              follow(follower, park())
       );}
 
 
@@ -75,38 +75,38 @@ public class SupportRed extends LinearOpMode {
    public void runOpMode() {
       Scheduler.reset();
       CommandScheduler.getInstance().reset();
-      
+
       turret = new TurretSubsystem(hardwareMap);
       intake = new IntakeSubsystem(hardwareMap);
       localisation = new LocalisationSubsystem(hardwareMap);
       lopata = new LopataSubsystem(hardwareMap);
-      
+
       follower = localisation.getFollower();
       follower.setPose(start);
       follower.update();
-      
+
       waitForStart();
       if (isStopRequested()) return;
-      
+
       schedule(autoRoutine());
-      
+
       while (opModeIsActive()) {
          lopata.raise();
-         
+
          CommandScheduler.getInstance().run();
          if (opModeIsActive())
             PoseStorage.pose = follower.pose();
          Scheduler.execute();
-         
+
          telemetry.addData("x", follower.pose().x());
          telemetry.addData("y", follower.pose().y());
          telemetry.addData("heading", follower.pose().heading());
-         
+
          if (follower.currentPath() != null) {
             telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
             telemetry.addData("Path number", follower.pathIndex());
          }
-         
+
          telemetry.update();
       }
    }
