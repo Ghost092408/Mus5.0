@@ -194,7 +194,6 @@ public class CameraSubsystem extends SubsystemBase implements AutoCloseable {
          if (t.getFiducialId() == idCautat) return true;
       return false;
    }
-
    public void afiseaza(Telemetry t) {
       t.addData("LL stare", stare);
       t.addData("LL zona", auto ? (xMare ? "X > " : "X < ") + MIJLOC_IN : "TeleOp");

@@ -20,6 +20,7 @@ import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.rest;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -39,10 +40,11 @@ import com.seattlesolvers.solverslib.pedroCommand.TurnToCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.Drawing;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
-
+import org.firstinspires.ftc.teamcode.subsystems.CameraSubsystem;
 import java.util.List;
 
 @TeleOp
@@ -50,6 +52,8 @@ import java.util.List;
 public class TestRobot extends LinearOpMode {
    public static double turretSpeed = 0;
    public static double rampPos = 0;
+
+   public CameraSubsystem vedere;
    
    public void runOpMode() throws InterruptedException {
       TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -195,7 +199,32 @@ public class TestRobot extends LinearOpMode {
                sleep(200);
             }
          }
-         
+         if (previousGamepad1.right_stick_button && !currentGamepad1.right_stick_button)
+         {
+            vedere.alegcebilevreau(2);
+            camera.setPosition(hive);
+            LLResult rezultat = vedere.getRezultat();
+
+            if (rezultat != null && rezultat.isValid()
+                    && rezultat.getPipelineIndex() == 2
+                    && rezultat.getBotposeTagCount() >= 2) {
+
+               Pose3D pozitie = rezultat.getBotpose();
+
+               if (pozitie != null) {
+                  double x = pozitie.getPosition().x / 0.0254;
+                  double y = pozitie.getPosition().y / 0.0254;
+
+                  double heading = pozitie.getOrientation()
+                          .getYaw(AngleUnit.RADIANS);
+
+                  telemetry.addData("Camera X", x);
+                  telemetry.addData("Camera Y", y);
+                  telemetry.addData("Camera Heading",
+                          Math.toDegrees(heading));
+               }
+            }
+         }
          //distanta pana la hive
          if(pose.y() < 72)
             dist = Math.hypot(hive1x - pose.x(), hive1y - pose.y());
