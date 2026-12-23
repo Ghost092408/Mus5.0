@@ -29,6 +29,7 @@ import java.util.List;
 public class Test extends LinearOpMode {
    public static double turretSpeed = 0;
    public static double rampPos = 0;
+   public static double turretPos = 0;
    
    //test localizare
    double dist;
@@ -48,7 +49,7 @@ public class Test extends LinearOpMode {
    public static double kF = 0.00046;
    
    //idle intake speeds
-   public static double idleInt = 0.3;
+   public static double idleInt = 0;
    
    //lopata pozitii
    public static double rest = 0;
@@ -74,7 +75,7 @@ public class Test extends LinearOpMode {
       DcMotorEx turret2 = hardwareMap.get(DcMotorEx.class, "turret2");
       
       ServoImplEx rampaAng = hardwareMap.get(ServoImplEx.class, "rampAng");
-//      ServoImplEx turretAng = hardwareMap.get(ServoImplEx.class, "turretAng");
+      ServoImplEx turretAng = hardwareMap.get(ServoImplEx.class, "turretAng");
       ServoImplEx lopata = hardwareMap.get(ServoImplEx.class, "lopata");
       ServoImplEx camera = hardwareMap.get(ServoImplEx.class, "cum");
       
@@ -121,16 +122,14 @@ public class Test extends LinearOpMode {
       
       List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
       
-      for(LynxModule hub : allHubs) {
+      for(LynxModule hub : allHubs)
          hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
-      }
       
       waitForStart();
       
       while(opModeIsActive() && !isStopRequested()) {
-         for(LynxModule hub : allHubs) {
+         for(LynxModule hub : allHubs)
             hub.clearBulkCache();
-         }
          
          //odometrie
          follower.update();
@@ -158,6 +157,7 @@ public class Test extends LinearOpMode {
          rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
          lopata.setPosition(lopataPos);
          camera.setPosition(camPos);
+         turretAng.setPosition(turretPos);
          
          //distanta pana la hive
          if(pose.y() < 72)
@@ -237,37 +237,31 @@ public class Test extends LinearOpMode {
          if(previousGamepad1.dpad_left && !currentGamepad1.dpad_left)
             turretSpeed -= 20;
 
-         //modif unghi
+         //modif unghi rampa
          if(previousGamepad1.dpad_up && !currentGamepad1.dpad_up)
             rampPos += 0.01;
          if(previousGamepad1.dpad_down && !currentGamepad1.dpad_down)
             rampPos -= 0.01;
 
-         //modif camera
-         if(previousGamepad1.left_stick_button && !currentGamepad1.left_stick_button)
-            camPos += 0.01;
-         if(previousGamepad1.right_stick_button && !currentGamepad1.right_stick_button)
-            camPos -= 0.01;
-
          //turn to hive
-         if(currentGamepad1.touchpad && !previousGamepad1.touchpad)
-            lookState = !lookState;
-         if(lookState) {
-            if(pose.y() < 72)
-               angle = Math.toDegrees(Math.atan2(hive1y - pose.y(), hive1x - pose.x()));
-            else
-               angle = Math.toDegrees(Math.atan2(hive2y - pose.y(), hive2x - pose.x()));
-
-            //convertire din unghi de la robot in unghi de tureta
-            angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()));
-
-            //convertire in pozitie de servo (pos initial + unghi/nr total de grade)
-            double turretPos = 0.5 + angle / 360;
-            if(turretPos < 0) turretPos += 1;
-            if(turretPos > 1) turretPos -= 1;
-
-//            turetAng.setPosition(Math.clamp(turretPos, 0, 1));
-         }
+//         if(currentGamepad1.touchpad && !previousGamepad1.touchpad)
+//            lookState = !lookState;
+//         if(lookState) {
+//            if(pose.y() < 72)
+//               angle = Math.toDegrees(Math.atan2(hive1y - pose.y(), hive1x - pose.x()));
+//            else
+//               angle = Math.toDegrees(Math.atan2(hive2y - pose.y(), hive2x - pose.x()));
+//
+//            //convertire din unghi de la robot in unghi de tureta
+//            angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()));
+//
+//            //convertire in pozitie de servo (pos initial + unghi/nr total de grade)
+//            double turretPos = 0.5 + angle / 360;
+//            if(turretPos < 0) turretPos += 1;
+//            if(turretPos > 1) turretPos -= 1;
+//
+//            turretAng.setPosition(Math.clamp(turretPos, 0, 1));
+//         }
          
          //telemetry
          panelsTelemetry.addData("x: ", pose.x());
