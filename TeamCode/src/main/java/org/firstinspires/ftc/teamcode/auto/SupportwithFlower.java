@@ -78,7 +78,7 @@ public class SupportwithFlower extends LinearOpMode {
                 ),
                 follow(follower,aruncareDeLaFloare()),
                 timedLaunch(),     //arunca bilele in hive (cele luate din floare)
-                follow(follower, park())
+                follow(follower, park()) //parcheaza
         );
     }
 

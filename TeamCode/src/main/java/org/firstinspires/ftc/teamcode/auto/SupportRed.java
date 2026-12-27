@@ -67,7 +67,7 @@ public class SupportRed extends LinearOpMode {
               ),
               follow(follower, startCuAruncareaPreload()),
               timedLaunch(),            //arunca bilele in hive
-              follow(follower, park())
+              follow(follower, park()) // parcheaza
       );}
 
 
