@@ -85,27 +85,27 @@ public class SoloFullFărăCameră extends LinearOpMode {
                         ivy(new Suck(intake))
                 ),
                 follow(follower, mergLansezPreload()),
-                timedLaunch(), //aruncare preload
+                timedLaunch(), //aruncare preload -- 1 tilt
                 deadline(
                 follow(follower, luamGarden()),  //ia din garden
                 ivy(new Suck(intake))
                 ),
                 follow(follower, mergLansezGarden()),// merge sa ia lanseze garden
-                timedLaunch(),  //lanseaza bilele din garden
+                timedLaunch(),  //lanseaza bilele din garden -- 1,5 tilt
                 follow(follower, iauFloareSiOLansezDupaDinAcelasiPunct()),    //se duce sa ia din floare
                 deadline(
                         waitMs(1600),
                         ivy(new Suck(intake))  //ia din floare timp de 1,6sec
                 ),
-                timedLaunch(),  //arunca bilele din floare
+                timedLaunch(),  //arunca bilele din floare din aceeași poziție de unde am luat din floare -- 2 tilt
                 follow(follower, verificDacaAmDatTilt()),
                 follow(follower, luareDinFloare()), //se duce sa ia din cealalta floare
                 deadline(
                         waitMs(1600),
-                        ivy(new Suck(intake)) //ia din floare
+                        ivy(new Suck(intake)) //ia din a doua floare timp de 1,6 sec
                 ),
-                follow(follower, aruncareDinFloare()), //se duce sa arunce din floare
-                timedLaunch(),  //arunca bilele luate din a doua floare
+                follow(follower, aruncareDinFloare()), //se duce la pozitie sa arunce bilele din floare
+                timedLaunch(),  //arunca bilele luate din a doua floare -- 2,5 tilt
                 follow(follower,park())  //parcheaza
         );
     }
