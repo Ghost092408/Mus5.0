@@ -1,19 +1,10 @@
 package org.firstinspires.ftc.teamcode.commands;
 
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.headingTolerance;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1x;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1y;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2x;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2y;
-
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
 import com.seattlesolvers.solverslib.command.CommandBase;
-import com.seattlesolvers.solverslib.pedroCommand.TurnToCommand;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;

@@ -31,9 +31,8 @@ public class Test extends LinearOpMode {
    public static double rampPos = 0;
    public static double turretPos = 0.5;
    
-   //test localizare
+   //localizare
    double dist;
-   public static double headingTolerance = 2;
    //coord hive 1
    public static double hive1x = 85;
    public static double hive1y = 60;
@@ -43,10 +42,10 @@ public class Test extends LinearOpMode {
    private static double angle = -1;
    
    //valori PIDF tureta
-   public static double kP = 0.0016;
+   public static double kP = 0.001;
    public static double kI = 0;
    public static double kD = 0;
-   public static double kF = 0.00046;
+   public static double kF = 0.000471;
    
    //idle intake speeds
    public static double idleInt = 0;
@@ -57,7 +56,6 @@ public class Test extends LinearOpMode {
    public static double lopataPos = 0.3;
    
    //camera pozitii
-   public static double idle = 0;
    public static double hive = 0.1;
    public static double balls = 0.34;
    public static double camPos = 0;
@@ -156,8 +154,8 @@ public class Test extends LinearOpMode {
          lopata.setPosition(lopataPos);
          camera.setPosition(camPos);
          if(!lookState) {
-            turretAng.setPosition(turretPos);
-            turretAng2.setPosition(turretPos);
+            turretAng.setPosition(0.5);
+            turretAng2.setPosition(0.5);
          }
          
          //distanta pana la hive
@@ -224,8 +222,7 @@ public class Test extends LinearOpMode {
             }
          }
          if(turretState) {
-            if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
-            else controller.setPIDF(0, 0, 0, kF);
+            controller.setPIDF(kP, kI, kD, kF);
             turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
             turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
 
@@ -261,28 +258,25 @@ public class Test extends LinearOpMode {
             //convertire din unghi de la robot in unghi de tureta
             angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()) - 180);
             
-            //convertire in pozitie de servo (pos initial + unghi/nr total de grade), daca nu e in dead-zone
-            if(!(angle >= 150 || angle <= -150))
-               turretPos = 0.5 + angle / 240;
-            else turretPos = 0.5;
+            //convertire in pozitie de servo (pos initial + unghi/nr total de grade)
+            turretPos = 0.5 + angle / 240;
 
             turretAng.setPosition(Math.clamp(turretPos, 0, 1));
             turretAng2.setPosition(Math.clamp(turretPos, 0, 1));
          }
          
          //telemetry
-         panelsTelemetry.addData("x: ", pose.x());
-         panelsTelemetry.addData("y: ", pose.y());
-         panelsTelemetry.addData("heading: ", Math.toDegrees(pose.heading()));
-         panelsTelemetry.addData("angle: ", angle);
-         panelsTelemetry.addData("turret ramp time (s): ", turretAtTarget ? turretRampTime : "ramping...");
+         panelsTelemetry.addData("x", pose.x());
+         panelsTelemetry.addData("y", pose.y());
+         panelsTelemetry.addData("heading", Math.toDegrees(pose.heading()));
+         panelsTelemetry.addData("angle", angle);
+         panelsTelemetry.addData("turret ramp time (s)", turretAtTarget ? turretRampTime : "ramping...");
          panelsTelemetry.addData("ramp angle", rampPos);
-         panelsTelemetry.addData("turretSpeed: ", turretSpeed);
-         panelsTelemetry.addData("viteza tureta: ", turret.getVelocity());
-         panelsTelemetry.addData("turret power: ", turret.getPower());
-         panelsTelemetry.addData("turretState: ", turretState);
-         panelsTelemetry.addData("TurretPos: ", turretPos);
-         panelsTelemetry.addData("dist: ", dist);
+         panelsTelemetry.addData("turretSpeed", turretSpeed);
+         panelsTelemetry.addData("viteza tureta", turret.getVelocity());
+         panelsTelemetry.addData("turretState", turretState);
+         panelsTelemetry.addData("TurretPos", turretPos);
+         panelsTelemetry.addData("dist", dist);
          panelsTelemetry.update(telemetry);
       }
    }
