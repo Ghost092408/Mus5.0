@@ -57,7 +57,7 @@ public class TestTureta extends LinearOpMode {
    
    //filmati in slow-mo ca sa va dati seama cat dureaza sa intre bilele in cos (sec)
    //daca bilele merg prea in fata atunci creste variabila, invers scade
-   public static double flightTime = 0;
+   public static double flightTime = 0.6;
    
    public CameraSubsystem vedere;
    
@@ -313,7 +313,7 @@ public class TestTureta extends LinearOpMode {
                
                camera.setPosition(hive);
                
-               if(controller.atSetPoint() && Math.abs(angle) <= 120)
+               if(turretAtTarget)
                   transferState = true;
             }else {
                lookState = false;
@@ -324,13 +324,12 @@ public class TestTureta extends LinearOpMode {
             //tureta
             if(turretState) {
                // LUT: distanta -> viteza.
-               turretSpeed = -0.14039 * dist * dist + 12.86939 * dist + 730.59679;
+               turretSpeed = -0.0103575 * dist * dist + 4.80158 * dist + 816.77428;
                
-               //  LUT: viteza -> pozitia rampei.
-               rampPos = 0.0000583333 * turretSpeed * turretSpeed - 0.109333 * turretSpeed + 51.53;
+               //  LUT: viteza -> pozitia rampei. (foloseste target speed pana ajunge la target si dupa ajusteaza dynamic)
+               rampPos = -0.00003125 * turretSpeed * turretSpeed + 0.0652 * turretSpeed - 33.3675;
                
-               if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
-               else controller.setPIDF(0, 0, 0, kF);
+               controller.setPIDF(kP, kI, kD, kF);
                turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                
@@ -367,11 +366,10 @@ public class TestTureta extends LinearOpMode {
                double turretTolerance = 25;
                controller.setTolerance(turretTolerance);
                
-               turretSpeed = 1500;
-               rampPos = 0.0000583333 * turretSpeed * turretSpeed - 0.109333 * turretSpeed + 51.53;
+               turretSpeed = 1200;
+               rampPos = -0.00003125 * turretSpeed * turretSpeed + 0.0652 * turretSpeed - 33.3675;
                
-               if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
-               else controller.setPIDF(0, 0, 0, kF);
+               controller.setPIDF(kP, kI, kD, kF);
                turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                
@@ -392,18 +390,17 @@ public class TestTureta extends LinearOpMode {
          }
          
          //telemetry
-         panelsTelemetry.addData("x: ", pose.x());
-         panelsTelemetry.addData("y: ", pose.y());
-         panelsTelemetry.addData("heading: ", Math.toDegrees(pose.heading()));
-         panelsTelemetry.addData("angle: ", angle);
-         panelsTelemetry.addData("turret ramp time (s): ", turretAtTarget ? turretRampTime : "ramping...");
+         panelsTelemetry.addData("x", pose.x());
+         panelsTelemetry.addData("y", pose.y());
+         panelsTelemetry.addData("heading", Math.toDegrees(pose.heading()));
+         panelsTelemetry.addData("angle", angle);
+         panelsTelemetry.addData("turret ramp time (s)", turretAtTarget ? turretRampTime : "ramping...");
          panelsTelemetry.addData("ramp angle", rampPos);
-         panelsTelemetry.addData("turretSpeed: ", turretSpeed);
-         panelsTelemetry.addData("viteza tureta: ", turret.getVelocity());
-         panelsTelemetry.addData("dist: ", dist);
-         panelsTelemetry.addData("lopata: ", lopataState);
-         panelsTelemetry.addData("lopataPos: ", lopataPos);
-         panelsTelemetry.addData("auto: ", autoTurretState);
+         panelsTelemetry.addData("turretSpeed", turretSpeed);
+         panelsTelemetry.addData("viteza tureta", turret.getVelocity());
+         panelsTelemetry.addData("dist", dist);
+         panelsTelemetry.addData("lopata", lopataState);
+         panelsTelemetry.addData("lopataPos", lopataPos);
          panelsTelemetry.update(telemetry);
       }
    }
