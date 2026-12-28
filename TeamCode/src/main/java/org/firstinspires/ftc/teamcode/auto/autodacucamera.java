@@ -25,6 +25,7 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.CameraSubsystem;
 
 @Autonomous(name = "autodacupula", group = "Autonomous")
 public class autodacucamera extends LinearOpMode {
@@ -33,6 +34,7 @@ public class autodacucamera extends LinearOpMode {
     private IntakeSubsystem intake;
     private LocalisationSubsystem localisation;
     private LopataSubsystem lopata;
+    private CameraSubsystem camera;
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -103,10 +105,12 @@ public class autodacucamera extends LinearOpMode {
         intake = new IntakeSubsystem(hardwareMap);
         localisation = new LocalisationSubsystem(hardwareMap);
         lopata = new LopataSubsystem(hardwareMap);
+        camera = new CameraSubsystem(hardwareMap);
 
         follower = localisation.getFollower();
         follower.setPose(start);
         follower.update();
+        camera.pornesteAuto(start);
 
         waitForStart();
         if (isStopRequested()) return;
@@ -120,10 +124,12 @@ public class autodacucamera extends LinearOpMode {
             if (opModeIsActive())
                 PoseStorage.pose = follower.pose();
             Scheduler.execute();
+            camera.updateAuto(follower.pose());
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
+            camera.afiseaza(telemetry);
 
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
@@ -132,6 +138,7 @@ public class autodacucamera extends LinearOpMode {
 
             telemetry.update();
         }
+        camera.close();
     }
 
     public Path path1() {
