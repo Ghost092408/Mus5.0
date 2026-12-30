@@ -16,6 +16,8 @@ import org.firstinspires.ftc.teamcode.commands.GetFlower;
 import org.firstinspires.ftc.teamcode.commands.Launch;
 import org.firstinspires.ftc.teamcode.commands.Spit;
 import org.firstinspires.ftc.teamcode.commands.Suck;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
@@ -45,8 +47,13 @@ public class TeleOpOf extends OpMode {
       localisation = new LocalisationSubsystem(hardwareMap);
       lopata = new LopataSubsystem(hardwareMap);
       
-      follower = localisation.getFollower();
-      follower.setPose(new Pose(0, 0, 0));
+      //setare pozitie dupa auto
+      follower = Constants.create(hardwareMap);
+      if (PoseStorage.pose != null)
+         follower.setPose(PoseStorage.pose);
+      else
+         follower.setPose(new Pose(133.5, 9.8, Math.toRadians(90)));
+      follower.update();
       
       GamepadEx gamepad = new GamepadEx(gamepad1);
       
