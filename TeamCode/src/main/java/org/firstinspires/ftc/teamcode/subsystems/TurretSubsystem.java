@@ -56,6 +56,12 @@ public class TurretSubsystem {
       flywheel.setRunMode(Motor.RunMode.RawPower);
    }
    
+   public void init() {
+      turretAng.set(0.5);
+      turretAng2.set(0.5);
+      limba.set(0);
+   }
+   
    public void setSpeed(double dist) {
       // LUT: distanta -> viteza.
       targetVelocity = -0.14039 * dist * dist + 12.86939 * dist + 730.59679;

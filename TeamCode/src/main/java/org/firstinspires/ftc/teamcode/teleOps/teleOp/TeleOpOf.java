@@ -28,6 +28,11 @@ public class TeleOpOf extends OpMode {
    
    private Follower follower;
    
+   private IntakeSubsystem intake;
+   private TurretSubsystem turret;
+   private LocalisationSubsystem localisation;
+   private LopataSubsystem lopata;
+   
    @Override
    public void init() {
       CommandScheduler.getInstance().reset();
@@ -35,10 +40,10 @@ public class TeleOpOf extends OpMode {
       telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
       
       //subsisteme
-      IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
-      TurretSubsystem turret = new TurretSubsystem(hardwareMap);
-      LocalisationSubsystem localisation = new LocalisationSubsystem(hardwareMap);
-      LopataSubsystem lopata = new LopataSubsystem(hardwareMap);
+      intake = new IntakeSubsystem(hardwareMap);
+      turret = new TurretSubsystem(hardwareMap);
+      localisation = new LocalisationSubsystem(hardwareMap);
+      lopata = new LopataSubsystem(hardwareMap);
       
       follower = localisation.getFollower();
       follower.setPose(new Pose(0, 0, 0));
@@ -53,7 +58,12 @@ public class TeleOpOf extends OpMode {
       new GamepadButton(gamepad, GamepadKeys.Button.DPAD_DOWN)
          .toggleWhenPressed( new GetFlower(lopata) );
       new GamepadButton(gamepad, GamepadKeys.Button.RIGHT_BUMPER)
-         .toggleWhenPressed( new Launch(follower, turret, intake, localisation) );
+         .toggleWhenPressed( new Launch(turret, intake, localisation) );
+   }
+   
+   @Override
+   public void start() {
+      turret.init();
    }
    
    @Override

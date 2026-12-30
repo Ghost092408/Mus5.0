@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.commands;
 
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
-import com.pedropathing.follower.Follower;
 import com.seattlesolvers.solverslib.command.CommandBase;
 
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
@@ -10,15 +9,13 @@ import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 
 public class Launch extends CommandBase {
-   private final Follower follower;
    private final IntakeSubsystem intake;
    private final TurretSubsystem turret;
    private final LocalisationSubsystem localisation;
    
    private TelemetryManager telemetryM;
    
-   public Launch(Follower follower, TurretSubsystem turret, IntakeSubsystem intake, LocalisationSubsystem localisation) {
-      this.follower = follower;
+   public Launch(TurretSubsystem turret, IntakeSubsystem intake, LocalisationSubsystem localisation) {
       this.intake = intake;
       this.turret = turret;
       this.localisation = localisation;
