@@ -3,6 +3,14 @@ package org.firstinspires.ftc.teamcode.teleOps.debug;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.balls;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.flower;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1xD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1xS;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1yD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1yS;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2xD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2xS;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2yD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2yS;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleInt;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kP;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kI;
@@ -240,21 +248,37 @@ public class TestTureta extends LinearOpMode {
          }
          
          //distanta pana la hive + compensare miscare
-         double hiveX, hiveY;
+         double hiveX = 72, hiveY = 72;
          
          if(pose.y() < 72) {
-            hiveX = hive1x;
-            hiveY = hive1y;
+            if(pose.x() > 107.5) {
+               hiveX = hive1xD;
+               hiveY = hive1yD;
+            }else if(pose.x() <= 107.5 && pose.x() >= 59.5) {
+               hiveX = hive1x;
+               hiveY = hive1y;
+            }else if (pose.x() < 59.5) {
+               hiveX = hive1xS;
+               hiveY = hive1yS;
+            }
          } else {
-            hiveX = hive2x;
-            hiveY = hive2y;
+            if(pose.x() > 107.5) {
+               hiveX = hive2xD;
+               hiveY = hive2yD;
+            }else if(pose.x() >= 59.5 && pose.x() <= 107.5) {
+               hiveX = hive2x;
+               hiveY = hive2y;
+            }else if (pose.x() < 59.5) {
+               hiveX = hive2xS;
+               hiveY = hive2yS;
+            }
          }
          
-         Velocity viteza = follower.velocity();
-         hiveX -= viteza.vx * flightTime;
-         hiveY -= viteza.vy * flightTime;
-         
-         dist = Math.hypot(hiveX - pose.x(), hiveY - pose.y());
+         //distanta
+         if(pose.y() < 72)
+            dist = Math.hypot(hive1x - pose.x(), hive1y - pose.y());
+         else
+            dist = Math.hypot(hive2x - pose.x(), hive2y - pose.y());
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -324,16 +348,16 @@ public class TestTureta extends LinearOpMode {
             //tureta
             if(turretState) {
                // LUT: distanta -> viteza.
-               turretSpeed = -0.0103575 * dist * dist + 4.80158 * dist + 816.77428;
+               turretSpeed = 2.7762 * dist + 878.07639;
                
                //  LUT: viteza -> pozitia rampei. (foloseste target speed pana ajunge la target si dupa ajusteaza dynamic)
-               rampPos = -0.00003125 * turretSpeed * turretSpeed + 0.0652 * turretSpeed - 33.3675;
+               rampPos = 0.00435 * turretSpeed - 3.855;
                
                controller.setPIDF(kP, kI, kD, kF);
                turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                
-               rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
+               rampaAng.setPosition(Math.clamp(rampPos, 0, 0.74));
                
                //ramp-up timer: marks the moment the flywheel first reaches target speed
                if(!turretAtTarget && controller.atSetPoint()) {
@@ -366,14 +390,14 @@ public class TestTureta extends LinearOpMode {
                double turretTolerance = 25;
                controller.setTolerance(turretTolerance);
                
-               turretSpeed = 1200;
-               rampPos = -0.00003125 * turretSpeed * turretSpeed + 0.0652 * turretSpeed - 33.3675;
+               turretSpeed = 1020;
+               rampPos = 0.00435 * turretSpeed - 3.855;
                
                controller.setPIDF(kP, kI, kD, kF);
                turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                
-               rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
+               rampaAng.setPosition(Math.clamp(rampPos, 0, 0.74));
                
                if(!turretAtTarget && controller.atSetPoint()) {
                   turretRampTime = turretTimer.seconds();

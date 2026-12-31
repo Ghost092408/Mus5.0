@@ -67,7 +67,7 @@ public class Constants {
    
    public static Follower create(HardwareMap h) {
       return new Follower(
-         new PinpointLocalizer(h, localizerConfig),
+         new FilteredLocalizer(new PinpointLocalizer(h, localizerConfig)),
          new Mecanum(h, driveConfig),
          new Foresight(foresightConfig)
       );

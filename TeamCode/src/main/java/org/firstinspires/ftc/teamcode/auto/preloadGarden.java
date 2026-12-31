@@ -18,7 +18,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
-import org.firstinspires.ftc.teamcode.commands.Launch;
 import org.firstinspires.ftc.teamcode.commands.LaunchNoTurn;
 import org.firstinspires.ftc.teamcode.commands.Suck;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
@@ -54,7 +53,6 @@ public class  preloadGarden extends LinearOpMode {
    private final Pose point4Control2 = poseFactory.of(127.0241, 46.2812, 0);
    private final Pose point5Start = poseFactory.of(90.1505, 18.6569, 0);
    private final Pose point5 = poseFactory.of(126.4252, 24.7203, 60);
-   public final Pose posauto2 = poseFactory.of(131.093, 22.8589, 90);
    
    private static final long LAUNCH_TIME_MS = 3000;
    

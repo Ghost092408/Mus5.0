@@ -34,11 +34,23 @@ public class Test extends LinearOpMode {
    //localizare
    double dist;
    //coord hive 1
+   public static double hive1xD = 78;
+   public static double hive1yD = 60;
+   
    public static double hive1x = 85;
    public static double hive1y = 60;
+   
+   public static double hive1xS = 94;
+   public static double hive1yS = 60;
    //coord hive 2
+   public static double hive2xD = 78;
+   public static double hive2yD = 84;
+   
    public static double hive2x = 85;
    public static double hive2y = 84;
+   
+   public static double hive2xS = 94;
+   public static double hive2yS = 84;
    private static double angle = -1;
    
    //valori PIDF tureta
@@ -84,7 +96,7 @@ public class Test extends LinearOpMode {
       Drawing.init();
       
       follower = Constants.create(hardwareMap);
-      follower.setPose(new Pose(133.5, 9.8, Math.toRadians(90)));
+      follower.setPose(new Pose(144 - 8.5, 8.5, Math.toRadians(90)));
       follower.update();
       
       PIDFController controller = new PIDFController(kP, kI, kD, kF);
@@ -150,7 +162,7 @@ public class Test extends LinearOpMode {
             -gamepad1.right_stick_x
          );
          
-         rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
+         rampaAng.setPosition(Math.clamp(rampPos, 0, 0.74));
          lopata.setPosition(lopataPos);
          camera.setPosition(camPos);
          if(!lookState) {
@@ -158,18 +170,38 @@ public class Test extends LinearOpMode {
             turretAng2.setPosition(0.5);
          }
          
-         //distanta pana la hive
-         double hiveX, hiveY;
+         //pozitia catre care tinteste in functie de coordonata
+         double hiveX = 72, hiveY = 72;
          
          if(pose.y() < 72) {
-            hiveX = hive1x;
-            hiveY = hive1y;
+            if(pose.x() > 107.5) {
+               hiveX = hive1xD;
+               hiveY = hive1yD;
+            }else if(pose.x() <= 107.5 && pose.x() >= 59.5) {
+               hiveX = hive1x;
+               hiveY = hive1y;
+            }else if (pose.x() < 59.5) {
+               hiveX = hive1xS;
+               hiveY = hive1yS;
+            }
          } else {
-            hiveX = hive2x;
-            hiveY = hive2y;
+            if(pose.x() > 107.5) {
+               hiveX = hive2xD;
+               hiveY = hive2yD;
+            }else if(pose.x() >= 59.5 && pose.x() <= 107.5) {
+               hiveX = hive2x;
+               hiveY = hive2y;
+            }else if (pose.x() < 59.5) {
+               hiveX = hive2xS;
+               hiveY = hive2yS;
+            }
          }
          
-         dist = Math.hypot(hiveX - pose.x(), hiveY - pose.y());
+         //distanta
+         if(pose.y() < 72)
+            dist = Math.hypot(hive1x - pose.x(), hive1y - pose.y());
+         else
+            dist = Math.hypot(hive2x - pose.x(), hive2y - pose.y());
          
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -263,6 +295,8 @@ public class Test extends LinearOpMode {
 
             turretAng.setPosition(Math.clamp(turretPos, 0, 1));
             turretAng2.setPosition(Math.clamp(turretPos, 0, 1));
+            
+            Drawing.drawPoint(hiveX, hiveY);
          }
          
          //telemetry
