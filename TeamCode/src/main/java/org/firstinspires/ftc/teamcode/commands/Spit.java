@@ -7,7 +7,10 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 public class Spit extends CommandBase {
    private final IntakeSubsystem intake;
    
-   public Spit(IntakeSubsystem intake) { this.intake = intake; }
+   public Spit(IntakeSubsystem intake) {
+      this.intake = intake;
+      addRequirements(intake);
+   }
    
    @Override
    public void execute() {

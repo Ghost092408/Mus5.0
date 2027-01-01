@@ -1,31 +1,28 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.pedro.Drawing.ROBOT_RADIUS;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1x;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1xD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1xS;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1y;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1yD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1yS;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2x;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2xD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2xS;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2y;
-import static org.firstinspires.ftc.teamcode.teleOps.debug.TestTureta.flightTime;
-import static java.lang.Math.abs;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2yD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2yS;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class LocalisationSubsystem extends SubsystemBase {
    private final Follower follower;
-   
-   boolean hive2 = false;
-   
-   double hiveX;
-   double hiveY;
-   
-   double aimX;
-   double aimY;
    
    public LocalisationSubsystem(HardwareMap hardwareMap) {
       follower = Constants.create(hardwareMap);
@@ -36,35 +33,46 @@ public class LocalisationSubsystem extends SubsystemBase {
    
    public Follower getFollower() { return follower; }
    
-   public void setHive() {
-      hive2 = follower.pose().y() >= 72;
-      
-      hiveX = !hive2 ? hive1x : hive2x;
-      hiveY = !hive2 ? hive1y : hive2y;
-   }
-   
    public double getDistHive() {
       Pose pose = follower.pose();
       
-      aimX = hiveX;
-      aimY = hiveY;
-      
-      Velocity viteza = follower.velocity();
-      aimX -= viteza.vx * flightTime;
-      aimY -= viteza.vy * flightTime;
-      
-      return Math.hypot(aimX - pose.x(), aimY - pose.y());
+      if(pose.y() < 72)
+         return Math.hypot(hive1x - pose.x(), hive1y - pose.y());
+      else
+         return Math.hypot(hive2x - pose.x(), hive2y - pose.y());
    }
    
    public double getAngle () {
       Pose pose = follower.pose();
       
-      double x = pose.x();
-      double y = pose.y();
+      double aimX = 72, aimY = 72, angle;
       
-      aimX -= ROBOT_RADIUS;
-      aimY -= ROBOT_RADIUS;
+      if(pose.y() < 72) {
+         if(pose.x() > 107.5) {
+            aimX = hive1xD;
+            aimY = hive1yD;
+         }else if(pose.x() <= 107.5 && pose.x() >= 59.5) {
+            aimX = hive1x;
+            aimY = hive1y;
+         }else if (pose.x() < 59.5) {
+            aimX = hive1xS;
+            aimY = hive1yS;
+         }
+      } else {
+         if(pose.x() > 107.5) {
+            aimX = hive2xD;
+            aimY = hive2yD;
+         }else if(pose.x() >= 59.5 && pose.x() <= 107.5) {
+            aimX = hive2x;
+            aimY = hive2y;
+         }else if (pose.x() < 59.5) {
+            aimX = hive2xS;
+            aimY = hive2yS;
+         }
+      }
       
-      return Math.toDegrees(Math.atan2(aimY - y, aimX - x));
+      angle = Math.toDegrees(Math.atan2(aimY - pose.y(), aimX - pose.x()));
+      
+      return AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()) - 180);
    }
 }

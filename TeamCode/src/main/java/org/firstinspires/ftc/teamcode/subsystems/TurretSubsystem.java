@@ -22,8 +22,6 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Configurable
 public class TurretSubsystem {
-   private final Follower follower;
-   
    private final MotorEx flywheel;
    private final MotorEx flywheel2;
    
@@ -40,8 +38,6 @@ public class TurretSubsystem {
    PIDFController controller = new PIDFController(kP, kI, kD, kF);
    
    public TurretSubsystem(HardwareMap hardwareMap) {
-      follower = Constants.create(hardwareMap);
-      
       flywheel = new MotorEx(hardwareMap, "turret");
       flywheel2 = new MotorEx(hardwareMap, "turret2");
       
@@ -52,17 +48,17 @@ public class TurretSubsystem {
       battery = hardwareMap.voltageSensor.iterator().next();
       
       flywheel.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
+      flywheel2.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
       
       flywheel.setRunMode(Motor.RunMode.RawPower);
    }
    
    public void setSpeed(double dist) {
       // LUT: distanta -> viteza.
-      targetVelocity = -0.0103575 * dist * dist + 4.80158 * dist + 816.77428;
+      targetVelocity = 2.7762 * dist + 878.07639;
       
       controller.setTolerance(25);
-      if (!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
-      else controller.setPIDF(0, 0, 0, kF);
+      controller.setPIDF(kP, kI, kD, kF);
       
       flywheel.set(controller.calculate(flywheel.getVelocity(), targetVelocity) * 12.0 / battery.getVoltage());
       flywheel2.set(controller.calculate(flywheel.getVelocity(), targetVelocity) * 12.0 / battery.getVoltage());
@@ -70,17 +66,12 @@ public class TurretSubsystem {
    
    public void setAngle(double speed) {
       //  LUT: viteza -> pozitia rampei.
-      rampPos = -0.00003125 * speed * speed + 0.0652 * speed - 33.3675;
+      rampPos = 0.00435 * speed - 3.855;
       
-      limba.set(Math.clamp(rampPos, 0, 0.7));
+      limba.set(Math.clamp(rampPos, 0, 0.74));
    }
    
    public void turn(double angle) {
-      Pose pose = follower.pose();
-      
-      //convertire din unghi de la robot in unghi de tureta
-      angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()) - 180);
-      
       //convertire in pozitie de servo (pos initial + unghi/nr total de grade)
       double turretPos = 0.5 + angle / 240;
       
@@ -98,6 +89,12 @@ public class TurretSubsystem {
    public double getVelocity() { return flywheel.getVelocity(); }
    
    public double getAngle() { return limba.get(); }
+   
+   public void idle() {
+      turretAng.set(0.5);
+      turretAng2.set(0.5);
+      limba.set(0);
+   }
    
    public void stop() {
       flywheel.set(0);

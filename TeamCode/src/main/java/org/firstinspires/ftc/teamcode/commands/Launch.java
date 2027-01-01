@@ -25,8 +25,6 @@ public class Launch extends CommandBase {
    @Override
    public void initialize() {
       telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-      
-      localisation.setHive();
    }
    
    @Override
@@ -36,7 +34,7 @@ public class Launch extends CommandBase {
       
       turret.turn(localisation.getAngle());
       
-      if (turret.atSpeed()) {
+      if (turret.atSpeed() && Math.abs(localisation.getAngle()) <= 120) {
          intake.setPowInt(1);
          intake.setPowTrans(1);
       }
@@ -50,6 +48,7 @@ public class Launch extends CommandBase {
    @Override
    public void end(boolean interrupted) {
       turret.stop();
+      turret.idle();
       intake.stop();
    }
 }

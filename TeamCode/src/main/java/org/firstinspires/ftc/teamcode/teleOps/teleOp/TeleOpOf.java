@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.teleOps.teleOp;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
@@ -36,6 +37,7 @@ public class TeleOpOf extends OpMode {
    @Override
    public void init() {
       CommandScheduler.getInstance().reset();
+      CommandScheduler.getInstance().setBulkReading(hardwareMap, LynxModule.BulkCachingMode.MANUAL);
       
       telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
       
@@ -46,7 +48,7 @@ public class TeleOpOf extends OpMode {
       LopataSubsystem lopata = new LopataSubsystem(hardwareMap);
       
       //setare pozitie dupa auto
-      follower = Constants.create(hardwareMap);
+      follower = localisation.getFollower();
       if (PoseStorage.pose != null)
          follower.setPose(PoseStorage.pose);
       else
@@ -55,6 +57,10 @@ public class TeleOpOf extends OpMode {
       follower.update();
       
       GamepadEx gamepad = new GamepadEx(gamepad1);
+      
+      //init
+      lopata.raise();
+      turret.idle();
       
       //buttoane
       new GamepadButton(gamepad, GamepadKeys.Button.CROSS)
@@ -67,12 +73,16 @@ public class TeleOpOf extends OpMode {
             new Suck(intake)
          ));
       new GamepadButton(gamepad, GamepadKeys.Button.RIGHT_BUMPER)
+         .whenPressed(new Spit(intake) :: cancel)
          .toggleWhenPressed( new Launch(turret, intake, localisation) );
       new GamepadButton(gamepad, GamepadKeys.Button.DPAD_UP)
          .whenPressed(new Reloc(follower));
       new GamepadButton(gamepad, GamepadKeys.Button.DPAD_LEFT)
          .whenPressed(new RelocAllience(follower));
    }
+   
+   @Override
+   public void start() { PoseStorage.pose = null; }
    
    @Override
    public void loop() {

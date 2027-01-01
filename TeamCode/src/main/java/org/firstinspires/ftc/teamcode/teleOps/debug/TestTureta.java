@@ -156,6 +156,8 @@ public class TestTureta extends LinearOpMode {
       if (opModeIsActive())
          PoseStorage.pose = null;
       
+      vedere.pornesteTeleOp();
+      
       while(opModeIsActive() && !isStopRequested()) {
          for(LynxModule hub : allHubs)
             hub.clearBulkCache();
@@ -175,10 +177,7 @@ public class TestTureta extends LinearOpMode {
          currentGamepad1.copy(gamepad1);
          currentGamepad2.copy(gamepad2);
          
-         //0 - rosu
-         //1 - albastru
-         if(!relocState)
-            vedere.alegcebilevreau(0);
+         vedere.update();
          
          //sistem de miscare
          follower.manual(
@@ -198,10 +197,9 @@ public class TestTureta extends LinearOpMode {
             camera.setPosition(balls);
          
          //relocalizare
-         if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up) {
+         if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up)
             follower.setPose(new Pose(144 - 8.5, 0 + 8.5, Math.toRadians(90)));
-            sleep(200);
-         }
+         
          if(previousGamepad1.dpad_left && !currentGamepad1.dpad_left){
             //blue
             //cadran 1
@@ -237,7 +235,9 @@ public class TestTureta extends LinearOpMode {
                
                follower.setPose(new Pose(p.y + 72, 72 - p.x, heading - Math.PI / 2));
             }
+            
             relocState = false;
+            vedere.alegcebilevreau(0);
          }
          
          //tintire catre hive in functie de pozitia robotului
@@ -330,7 +330,7 @@ public class TestTureta extends LinearOpMode {
                
                camera.setPosition(hive);
                
-               if(turretAtTarget)
+               if(turretAtTarget && Math.abs(angle) <= 120)
                   transferState = true;
             }else {
                lookState = false;
@@ -403,6 +403,7 @@ public class TestTureta extends LinearOpMode {
                turret.setPower(0);
                turret2.setPower(0);
                transferState = false;
+               turretAtTarget = false;
             }
          }
          
@@ -420,5 +421,7 @@ public class TestTureta extends LinearOpMode {
          panelsTelemetry.addData("lopataPos", lopataPos);
          panelsTelemetry.update(telemetry);
       }
+      
+      vedere.close();
    }
 }

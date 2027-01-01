@@ -9,7 +9,10 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 public class Suck extends CommandBase {
    private final IntakeSubsystem intake;
    
-   public Suck(IntakeSubsystem intake) { this.intake = intake; }
+   public Suck(IntakeSubsystem intake) {
+      this.intake = intake;
+      addRequirements(intake);
+   }
    
    @Override
    public void execute() { intake.setPowInt(1); }
