@@ -6,6 +6,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.button.GamepadButton;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
@@ -14,8 +15,12 @@ import com.bylazar.telemetry.TelemetryManager;
 
 import org.firstinspires.ftc.teamcode.commands.GetFlower;
 import org.firstinspires.ftc.teamcode.commands.Launch;
+import org.firstinspires.ftc.teamcode.commands.Reloc;
+import org.firstinspires.ftc.teamcode.commands.RelocAllience;
 import org.firstinspires.ftc.teamcode.commands.Spit;
 import org.firstinspires.ftc.teamcode.commands.Suck;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalisationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
@@ -40,8 +45,14 @@ public class TeleOpOf extends OpMode {
       LocalisationSubsystem localisation = new LocalisationSubsystem(hardwareMap);
       LopataSubsystem lopata = new LopataSubsystem(hardwareMap);
       
-      follower = localisation.getFollower();
-      follower.setPose(new Pose(0, 0, 0));
+      //setare pozitie dupa auto
+      follower = Constants.create(hardwareMap);
+      if (PoseStorage.pose != null)
+         follower.setPose(PoseStorage.pose);
+      else
+         //coltul terenului +- dimenisunile robotului
+         follower.setPose(new Pose(144 - 8.5, 0 + 8.5, Math.toRadians(90)));
+      follower.update();
       
       GamepadEx gamepad = new GamepadEx(gamepad1);
       
@@ -51,9 +62,16 @@ public class TeleOpOf extends OpMode {
       new GamepadButton(gamepad, GamepadKeys.Button.CIRCLE)
          .toggleWhenPressed( new Spit(intake) );
       new GamepadButton(gamepad, GamepadKeys.Button.DPAD_DOWN)
-         .toggleWhenPressed( new GetFlower(lopata) );
+         .toggleWhenPressed(new ParallelCommandGroup(
+            new GetFlower(lopata),
+            new Suck(intake)
+         ));
       new GamepadButton(gamepad, GamepadKeys.Button.RIGHT_BUMPER)
-         .toggleWhenPressed( new Launch(follower, turret, intake, localisation) );
+         .toggleWhenPressed( new Launch(turret, intake, localisation) );
+      new GamepadButton(gamepad, GamepadKeys.Button.DPAD_UP)
+         .whenPressed(new Reloc(follower));
+      new GamepadButton(gamepad, GamepadKeys.Button.DPAD_LEFT)
+         .whenPressed(new RelocAllience(follower));
    }
    
    @Override
@@ -76,7 +94,5 @@ public class TeleOpOf extends OpMode {
    }
    
    @Override
-   public void stop() {
-      CommandScheduler.getInstance().reset();
-   }
+   public void stop() { CommandScheduler.getInstance().reset(); }
 }

@@ -96,7 +96,7 @@ public class Test extends LinearOpMode {
       Drawing.init();
       
       follower = Constants.create(hardwareMap);
-      follower.setPose(new Pose(144 - 8.5, 8.5, Math.toRadians(90)));
+      follower.setPose(new Pose(144 - 8.5, 0 + 8.5, Math.toRadians(90)));
       follower.update();
       
       PIDFController controller = new PIDFController(kP, kI, kD, kF);

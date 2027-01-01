@@ -11,15 +11,10 @@ import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 public class GetFlower extends CommandBase {
    private final LopataSubsystem lopata;
    
-   private TelemetryManager telemetryM;
-   
-   public GetFlower(LopataSubsystem lopata){ this.lopata = lopata; }
+   public GetFlower(LopataSubsystem lopata) { this.lopata = lopata; }
    
    @Override
-   public void initialize() { telemetryM = PanelsTelemetry.INSTANCE.getTelemetry(); }
-   
-   @Override
-   public void execute() { lopata.lower(); }
+   public void initialize() { lopata.lower(); }
    
    @Override
    public void end(boolean interrupted) { lopata.raise(); }

@@ -99,7 +99,8 @@ public class TestTureta extends LinearOpMode {
       if (PoseStorage.pose != null)
          follower.setPose(PoseStorage.pose);
       else
-         follower.setPose(new Pose(133.5, 9.8, Math.toRadians(90)));
+         //coltul terenului +- dimenisunile robotului
+         follower.setPose(new Pose(144 - 8.5, 0 + 8.5, Math.toRadians(90)));
       follower.update();
       
       PIDFController controller = new PIDFController(kP, kI, kD, kF);
@@ -198,32 +199,24 @@ public class TestTureta extends LinearOpMode {
          
          //relocalizare
          if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up) {
-            follower.setPose(new Pose(135, 9, Math.toRadians(90)));
+            follower.setPose(new Pose(144 - 8.5, 0 + 8.5, Math.toRadians(90)));
             sleep(200);
          }
          if(previousGamepad1.dpad_left && !currentGamepad1.dpad_left){
             //blue
             //cadran 1
-            if(pose.x() > 72 && pose.y() < 72) {
-               follower.setPose(new Pose(135, 9, Math.toRadians(90)));
-               sleep(200);
-            }
+            if(pose.x() > 72 && pose.y() < 72)
+               follower.setPose(new Pose(144 - 8.5, 0 + 8.5, Math.toRadians(90)));
             //cadran 2
-            if(pose.x() > 72 && pose.y() > 72) {
-               follower.setPose(new Pose(135, 135, Math.toRadians(-90)));
-               sleep(200);
-            }
+            if(pose.x() > 72 && pose.y() > 72)
+               follower.setPose(new Pose(144 - 8.5, 144 - 8.5, Math.toRadians(-90)));
             //red
             //cadran 3
-            if(pose.x() < 72 && pose.y() < 72) {
-               follower.setPose(new Pose(135, 135, Math.toRadians(-90)));
-               sleep(200);
-            }
+            if(pose.x() < 72 && pose.y() < 72)
+               follower.setPose(new Pose(0 + 8.5, 0 + 8.5, Math.toRadians(90)));
             //cadran 4
-            if(pose.x() < 72 && pose.y() > 72) {
-               follower.setPose(new Pose(135, 9, Math.toRadians(90)));
-               sleep(200);
-            }
+            if(pose.x() < 72 && pose.y() > 72)
+               follower.setPose(new Pose(0 + 8.5, 144 - 8.5, Math.toRadians(-90)));
          }
          
          //relocalizare cu camera
@@ -247,7 +240,7 @@ public class TestTureta extends LinearOpMode {
             relocState = false;
          }
          
-         //distanta pana la hive + compensare miscare
+         //tintire catre hive in functie de pozitia robotului
          double hiveX = 72, hiveY = 72;
          
          if(pose.y() < 72) {
