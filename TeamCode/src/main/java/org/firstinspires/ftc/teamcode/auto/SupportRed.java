@@ -93,6 +93,19 @@ public class SupportRed extends LinearOpMode {
       waitForStart();
       if (isStopRequested()) return;
 
+      // MODIFIED (turret hold): lock the turret in its initial (center) position.
+      // Why it moved before: a servo gets no signal until its first set() call, so it is
+      // "limp" and the turret swings freely from momentum when the robot turns. Before this
+      // change, the first set() only happened inside Launch, AFTER the turning path.
+      // How this fixes it: turn(0) sends servo position 0.5 + 0/240 = 0.5 to both turret
+      // servos (the same center position that turret.idle() uses). Once a position is sent,
+      // the servo keeps actively holding it, so one call here is enough - the turret stays
+      // locked during the 8s wait, the intake and the whole turning path.
+      // What stays the same: Launch still aims the turret at the hive while shooting, and
+      // when Launch ends it calls turret.idle(), which puts the turret back at 0.5, so it is
+      // also held during parking. turn(0) does not touch the flywheels or the ramp (limba).
+      turret.turn(0);
+
       schedule(autoRoutine());
 
       while (opModeIsActive()) {
