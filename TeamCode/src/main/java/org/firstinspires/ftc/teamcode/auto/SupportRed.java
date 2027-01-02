@@ -43,9 +43,8 @@ public class SupportRed extends LinearOpMode {
    private final Pose startCuAruncareaPreloadSegment2Start = poseFactory.of(62.7465, 119.2662, -90);
    private final Pose startCuAruncareaPreloadSegment2End = poseFactory.of(62.7465, 119.2662, 90);
    private final Pose parkStart = poseFactory.of(62.7465, 119.2662, 90);
-   private final Pose park = poseFactory.of(15.6718, 116.4481, 0);
+   private final Pose park = poseFactory.of(14.2496, 118.8627, 0);
    private final Pose parkControl1 = poseFactory.of(40.687, 110.749, 0);
-
 
    private static final long LAUNCH_TIME_MS = 3000;
 
