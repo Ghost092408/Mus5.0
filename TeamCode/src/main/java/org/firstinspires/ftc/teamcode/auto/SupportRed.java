@@ -18,6 +18,7 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.commands.Launch;
+import org.firstinspires.ftc.teamcode.commands.LaunchNoTurn;
 import org.firstinspires.ftc.teamcode.commands.Suck;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
@@ -35,11 +36,16 @@ public class SupportRed extends LinearOpMode {
 
    private static final PoseFactory poseFactory = PoseFactory.degrees();
 
-   private final Pose start = poseFactory.of(62.8551, 131.4062, -90);
-   private final Pose startCuAruncareaPreload = poseFactory.of(62.7465, 119.2662, -90);
-   private final Pose parkStart = poseFactory.of(62.7465, 119.2662, -90);
+   private final Pose start = poseFactory.of(62.8551, 131.4062, 90);
+   private final Pose startCuAruncareaPreload = poseFactory.of(62.7465, 119.2662, -270);
+   private final Pose startCuAruncareaPreloadSegment1Start = poseFactory.of(62.7465, 119.2662, -90);
+   private final Pose startCuAruncareaPreloadSegment1End = poseFactory.of(62.7465, 119.2662, -90);
+   private final Pose startCuAruncareaPreloadSegment2Start = poseFactory.of(62.7465, 119.2662, -90);
+   private final Pose startCuAruncareaPreloadSegment2End = poseFactory.of(62.7465, 119.2662, 90);
+   private final Pose parkStart = poseFactory.of(62.7465, 119.2662, 90);
    private final Pose park = poseFactory.of(15.6718, 116.4481, 0);
    private final Pose parkControl1 = poseFactory.of(40.687, 110.749, 0);
+
 
    private static final long LAUNCH_TIME_MS = 3000;
 
@@ -111,7 +117,7 @@ public class SupportRed extends LinearOpMode {
       }
    }
    public Path startCuAruncareaPreload() {
-      return Paths.line(start, startCuAruncareaPreload).linear(start, startCuAruncareaPreload);
+      return Paths.line(start, startCuAruncareaPreload).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(startCuAruncareaPreloadSegment1Start, startCuAruncareaPreloadSegment1End)).until(1, Interpolator.linear(startCuAruncareaPreloadSegment2Start, startCuAruncareaPreloadSegment2End)));
    }
 
    public Path park() {

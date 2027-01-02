@@ -27,7 +27,7 @@ import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.CameraSubsystem;
 
-@Autonomous(name = "autodacupula", group = "Autonomous")
+@Autonomous(name = "autodacucamera", group = "Autonomous")
 public class autodacucamera extends LinearOpMode {
     private Follower follower;
     private TurretSubsystem turret;
