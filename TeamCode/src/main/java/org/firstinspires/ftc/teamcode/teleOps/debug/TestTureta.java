@@ -3,6 +3,14 @@ package org.firstinspires.ftc.teamcode.teleOps.debug;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.balls;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.flower;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1xD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1xS;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1yD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive1yS;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2xD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2xS;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2yD;
+import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.hive2yS;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.idleInt;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kP;
 import static org.firstinspires.ftc.teamcode.teleOps.debug.Test.kI;
@@ -57,7 +65,7 @@ public class TestTureta extends LinearOpMode {
 
     //filmati in slow-mo ca sa va dati seama cat dureaza sa intre bilele in cos (sec)
     //daca bilele merg prea in fata atunci creste variabila, invers scade
-    public static double flightTime = 0;
+    public static double flightTime = 0.6;
 
     public CameraSubsystem vedere;
 
@@ -91,7 +99,8 @@ public class TestTureta extends LinearOpMode {
         if (PoseStorage.pose != null)
             follower.setPose(PoseStorage.pose);
         else
-            follower.setPose(new Pose(133.5, 9.8, Math.toRadians(90)));
+            //coltul terenului +- dimenisunile robotului
+            follower.setPose(new Pose(144 - 8.5, 0 + 8.5, Math.toRadians(90)));
         follower.update();
 
         PIDFController controller = new PIDFController(kP, kI, kD, kF);
@@ -147,6 +156,8 @@ public class TestTureta extends LinearOpMode {
         if (opModeIsActive())
             PoseStorage.pose = null;
 
+        vedere.pornesteTeleOp();
+
         while(opModeIsActive() && !isStopRequested()) {
             for(LynxModule hub : allHubs)
                 hub.clearBulkCache();
@@ -166,10 +177,7 @@ public class TestTureta extends LinearOpMode {
             currentGamepad1.copy(gamepad1);
             currentGamepad2.copy(gamepad2);
 
-            //0 - rosu
-            //1 - albastru
-            if(!relocState)
-                vedere.alegcebilevreau(0);
+            vedere.update();
 
             //sistem de miscare
             follower.manual(
@@ -189,33 +197,24 @@ public class TestTureta extends LinearOpMode {
                 camera.setPosition(balls);
 
             //relocalizare
-            if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up) {
-                follower.setPose(new Pose(135, 9, Math.toRadians(90)));
-                sleep(200);
-            }
+            if (previousGamepad1.dpad_up && !currentGamepad1.dpad_up)
+                follower.setPose(new Pose(144 - 8.5, 0 + 8.5, Math.toRadians(90)));
+
             if(previousGamepad1.dpad_left && !currentGamepad1.dpad_left){
                 //blue
                 //cadran 1
-                if(pose.x() > 72 && pose.y() < 72) {
-                    follower.setPose(new Pose(135, 9, Math.toRadians(90)));
-                    sleep(200);
-                }
+                if(pose.x() > 72 && pose.y() < 72)
+                    follower.setPose(new Pose(144 - 8.5, 0 + 8.5, Math.toRadians(90)));
                 //cadran 2
-                if(pose.x() > 72 && pose.y() > 72) {
-                    follower.setPose(new Pose(135, 135, Math.toRadians(-90)));
-                    sleep(200);
-                }
+                if(pose.x() > 72 && pose.y() > 72)
+                    follower.setPose(new Pose(144 - 8.5, 144 - 8.5, Math.toRadians(-90)));
                 //red
                 //cadran 3
-                if(pose.x() < 72 && pose.y() < 72) {
-                    follower.setPose(new Pose(135, 135, Math.toRadians(-90)));
-                    sleep(200);
-                }
+                if(pose.x() < 72 && pose.y() < 72)
+                    follower.setPose(new Pose(0 + 8.5, 0 + 8.5, Math.toRadians(90)));
                 //cadran 4
-                if(pose.x() < 72 && pose.y() > 72) {
-                    follower.setPose(new Pose(135, 9, Math.toRadians(90)));
-                    sleep(200);
-                }
+                if(pose.x() < 72 && pose.y() > 72)
+                    follower.setPose(new Pose(0 + 8.5, 144 - 8.5, Math.toRadians(-90)));
             }
 
             //relocalizare cu camera
@@ -236,25 +235,43 @@ public class TestTureta extends LinearOpMode {
 
                     follower.setPose(new Pose(p.y + 72, 72 - p.x, heading - Math.PI / 2));
                 }
+
                 relocState = false;
+                vedere.alegcebilevreau(0);
             }
 
-            //distanta pana la hive + compensare miscare
-            double hiveX, hiveY;
+            //tintire catre hive in functie de pozitia robotului
+            double hiveX = 72, hiveY = 72;
 
             if(pose.y() < 72) {
-                hiveX = hive1x;
-                hiveY = hive1y;
+                if(pose.x() > 107.5) {
+                    hiveX = hive1xD;
+                    hiveY = hive1yD;
+                }else if(pose.x() <= 107.5 && pose.x() >= 59.5) {
+                    hiveX = hive1x;
+                    hiveY = hive1y;
+                }else if (pose.x() < 59.5) {
+                    hiveX = hive1xS;
+                    hiveY = hive1yS;
+                }
             } else {
-                hiveX = hive2x;
-                hiveY = hive2y;
+                if(pose.x() > 107.5) {
+                    hiveX = hive2xD;
+                    hiveY = hive2yD;
+                }else if(pose.x() >= 59.5 && pose.x() <= 107.5) {
+                    hiveX = hive2x;
+                    hiveY = hive2y;
+                }else if (pose.x() < 59.5) {
+                    hiveX = hive2xS;
+                    hiveY = hive2yS;
+                }
             }
 
-            Velocity viteza = follower.velocity();
-            hiveX -= viteza.vx * flightTime;
-            hiveY -= viteza.vy * flightTime;
-
-            dist = Math.hypot(hiveX - pose.x(), hiveY - pose.y());
+            //distanta
+            if(pose.y() < 72)
+                dist = Math.hypot(hive1x - pose.x(), hive1y - pose.y());
+            else
+                dist = Math.hypot(hive2x - pose.x(), hive2y - pose.y());
 
             //intake
             if(previousGamepad1.a && !currentGamepad1.a) {
@@ -313,7 +330,7 @@ public class TestTureta extends LinearOpMode {
 
                     camera.setPosition(hive);
 
-                    if(controller.atSetPoint() && Math.abs(angle) <= 120)
+                    if(turretAtTarget && Math.abs(angle) <= 120)
                         transferState = true;
                 }else {
                     lookState = false;
@@ -324,17 +341,16 @@ public class TestTureta extends LinearOpMode {
                 //tureta
                 if(turretState) {
                     // LUT: distanta -> viteza.
-                    turretSpeed = -0.14039 * dist * dist + 12.86939 * dist + 730.59679;
+                    turretSpeed = 2.7762 * dist + 878.07639;
 
-                    //  LUT: viteza -> pozitia rampei.
-                    rampPos = 0.0000583333 * turretSpeed * turretSpeed - 0.109333 * turretSpeed + 51.53;
+                    //  LUT: viteza -> pozitia rampei. (foloseste target speed pana ajunge la target si dupa ajusteaza dynamic)
+                    rampPos = 0.00435 * turretSpeed - 3.855;
 
-                    if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
-                    else controller.setPIDF(0, 0, 0, kF);
+                    controller.setPIDF(kP, kI, kD, kF);
                     turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                     turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
 
-                    rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
+                    rampaAng.setPosition(Math.clamp(rampPos, 0, 0.74));
 
                     //ramp-up timer: marks the moment the flywheel first reaches target speed
                     if(!turretAtTarget && controller.atSetPoint()) {
@@ -367,15 +383,14 @@ public class TestTureta extends LinearOpMode {
                     double turretTolerance = 25;
                     controller.setTolerance(turretTolerance);
 
-                    turretSpeed = 1500;
-                    rampPos = 0.0000583333 * turretSpeed * turretSpeed - 0.109333 * turretSpeed + 51.53;
+                    turretSpeed = 1020;
+                    rampPos = 0.00435 * turretSpeed - 3.855;
 
-                    if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
-                    else controller.setPIDF(0, 0, 0, kF);
+                    controller.setPIDF(kP, kI, kD, kF);
                     turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
                     turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
 
-                    rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
+                    rampaAng.setPosition(Math.clamp(rampPos, 0, 0.74));
 
                     if(!turretAtTarget && controller.atSetPoint()) {
                         turretRampTime = turretTimer.seconds();
@@ -388,23 +403,25 @@ public class TestTureta extends LinearOpMode {
                     turret.setPower(0);
                     turret2.setPower(0);
                     transferState = false;
+                    turretAtTarget = false;
                 }
             }
 
             //telemetry
-            panelsTelemetry.addData("x: ", pose.x());
-            panelsTelemetry.addData("y: ", pose.y());
-            panelsTelemetry.addData("heading: ", Math.toDegrees(pose.heading()));
-            panelsTelemetry.addData("angle: ", angle);
-            panelsTelemetry.addData("turret ramp time (s): ", turretAtTarget ? turretRampTime : "ramping...");
+            panelsTelemetry.addData("x", pose.x());
+            panelsTelemetry.addData("y", pose.y());
+            panelsTelemetry.addData("heading", Math.toDegrees(pose.heading()));
+            panelsTelemetry.addData("angle", angle);
+            panelsTelemetry.addData("turret ramp time (s)", turretAtTarget ? turretRampTime : "ramping...");
             panelsTelemetry.addData("ramp angle", rampPos);
-            panelsTelemetry.addData("turretSpeed: ", turretSpeed);
-            panelsTelemetry.addData("viteza tureta: ", turret.getVelocity());
-            panelsTelemetry.addData("dist: ", dist);
-            panelsTelemetry.addData("lopata: ", lopataState);
-            panelsTelemetry.addData("lopataPos: ", lopataPos);
-            panelsTelemetry.addData("auto: ", autoTurretState);
+            panelsTelemetry.addData("turretSpeed", turretSpeed);
+            panelsTelemetry.addData("viteza tureta", turret.getVelocity());
+            panelsTelemetry.addData("dist", dist);
+            panelsTelemetry.addData("lopata", lopataState);
+            panelsTelemetry.addData("lopataPos", lopataPos);
             panelsTelemetry.update(telemetry);
         }
+
+        vedere.close();
     }
 }

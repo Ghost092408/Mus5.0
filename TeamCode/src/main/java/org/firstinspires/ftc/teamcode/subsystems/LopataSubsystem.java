@@ -8,13 +8,13 @@ import com.seattlesolvers.solverslib.hardware.HardwareDevice;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 public class LopataSubsystem {
-   private ServoEx lopata;
-   
+   private final ServoEx lopata;
+
    public LopataSubsystem (HardwareMap hardwareMap){
       lopata = new ServoEx(hardwareMap, "lopata");
    }
-   
+
    public void lower() { lopata.set(flower); }
-   
+
    public void raise() { lopata.set(rest); }
 }

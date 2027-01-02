@@ -10,29 +10,26 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 public class IntakeSubsystem extends SubsystemBase {
    private final MotorEx intake;
    private final MotorEx transfer;
-   
+
    public IntakeSubsystem(HardwareMap hardwareMap) {
       intake = new MotorEx(hardwareMap, "intake");
       transfer = new MotorEx(hardwareMap, "transfer");
-      
+
       intake.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
       transfer.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
-      
+
       intake.setRunMode(Motor.RunMode.RawPower);
       transfer.setRunMode(Motor.RunMode.RawPower);
-      
+
       transfer.setInverted(true);
    }
-   
+
    public void setPowInt (double pow) { intake.set(pow); }
-   
+
    public void setPowTrans (double pow) { transfer.set(pow); }
-   
-   public void idle() {
-      intake.set(idleInt);
-      transfer.set(0);
-   }
-   
+
+   public void idle() { intake.set(idleInt); }
+
    public void stop() {
       intake.set(0);
       transfer.set(0);

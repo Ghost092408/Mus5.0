@@ -31,22 +31,33 @@ public class Test extends LinearOpMode {
    public static double rampPos = 0;
    public static double turretPos = 0.5;
 
-   //test localizare
+   //localizare
    double dist;
-   public static double headingTolerance = 2;
    //coord hive 1
+   public static double hive1xD = 78;
+   public static double hive1yD = 60;
+
    public static double hive1x = 85;
    public static double hive1y = 60;
+
+   public static double hive1xS = 94;
+   public static double hive1yS = 60;
    //coord hive 2
+   public static double hive2xD = 78;
+   public static double hive2yD = 84;
+
    public static double hive2x = 85;
    public static double hive2y = 84;
+
+   public static double hive2xS = 94;
+   public static double hive2yS = 84;
    private static double angle = -1;
 
    //valori PIDF tureta
-   public static double kP = 0.0016;
+   public static double kP = 0.001;
    public static double kI = 0;
    public static double kD = 0;
-   public static double kF = 0.00046;
+   public static double kF = 0.000471;
 
    //idle intake speeds
    public static double idleInt = 0;
@@ -57,7 +68,6 @@ public class Test extends LinearOpMode {
    public static double lopataPos = 0.3;
 
    //camera pozitii
-   public static double idle = 0;
    public static double hive = 0.1;
    public static double balls = 0.34;
    public static double camPos = 0;
@@ -86,7 +96,7 @@ public class Test extends LinearOpMode {
       Drawing.init();
 
       follower = Constants.create(hardwareMap);
-      follower.setPose(new Pose(133.5, 9.8, Math.toRadians(90)));
+      follower.setPose(new Pose(144 - 8.5, 0 + 8.5, Math.toRadians(90)));
       follower.update();
 
       PIDFController controller = new PIDFController(kP, kI, kD, kF);
@@ -152,26 +162,46 @@ public class Test extends LinearOpMode {
                  -gamepad1.right_stick_x
          );
 
-         rampaAng.setPosition(Math.clamp(rampPos, 0, 0.7));
+         rampaAng.setPosition(Math.clamp(rampPos, 0, 0.74));
          lopata.setPosition(lopataPos);
          camera.setPosition(camPos);
          if(!lookState) {
-            turretAng.setPosition(turretPos);
-            turretAng2.setPosition(turretPos);
+            turretAng.setPosition(0.5);
+            turretAng2.setPosition(0.5);
          }
 
-         //distanta pana la hive
-         double hiveX, hiveY;
+         //pozitia catre care tinteste in functie de coordonata
+         double hiveX = 72, hiveY = 72;
 
          if(pose.y() < 72) {
-            hiveX = hive1x;
-            hiveY = hive1y;
+            if(pose.x() > 107.5) {
+               hiveX = hive1xD;
+               hiveY = hive1yD;
+            }else if(pose.x() <= 107.5 && pose.x() >= 59.5) {
+               hiveX = hive1x;
+               hiveY = hive1y;
+            }else if (pose.x() < 59.5) {
+               hiveX = hive1xS;
+               hiveY = hive1yS;
+            }
          } else {
-            hiveX = hive2x;
-            hiveY = hive2y;
+            if(pose.x() > 107.5) {
+               hiveX = hive2xD;
+               hiveY = hive2yD;
+            }else if(pose.x() >= 59.5 && pose.x() <= 107.5) {
+               hiveX = hive2x;
+               hiveY = hive2y;
+            }else if (pose.x() < 59.5) {
+               hiveX = hive2xS;
+               hiveY = hive2yS;
+            }
          }
 
-         dist = Math.hypot(hiveX - pose.x(), hiveY - pose.y());
+         //distanta
+         if(pose.y() < 72)
+            dist = Math.hypot(hive1x - pose.x(), hive1y - pose.y());
+         else
+            dist = Math.hypot(hive2x - pose.x(), hive2y - pose.y());
 
          //intake
          if(previousGamepad1.a && !currentGamepad1.a) {
@@ -224,8 +254,7 @@ public class Test extends LinearOpMode {
             }
          }
          if(turretState) {
-            if(!controller.atSetPoint()) controller.setPIDF(kP, kI, kD, kF);
-            else controller.setPIDF(0, 0, 0, kF);
+            controller.setPIDF(kP, kI, kD, kF);
             turret.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
             turret2.setPower(controller.calculate(turret.getVelocity(), turretSpeed) * 12.0 / battery.getVoltage());
 
@@ -261,28 +290,27 @@ public class Test extends LinearOpMode {
             //convertire din unghi de la robot in unghi de tureta
             angle = AngleUnit.normalizeDegrees(angle - Math.toDegrees(pose.heading()) - 180);
 
-            //convertire in pozitie de servo (pos initial + unghi/nr total de grade), daca nu e in dead-zone
-            if(!(angle >= 150 || angle <= -150))
-               turretPos = 0.5 + angle / 240;
-            else turretPos = 0.5;
+            //convertire in pozitie de servo (pos initial + unghi/nr total de grade)
+            turretPos = 0.5 + angle / 240;
 
             turretAng.setPosition(Math.clamp(turretPos, 0, 1));
             turretAng2.setPosition(Math.clamp(turretPos, 0, 1));
+
+            Drawing.drawPoint(hiveX, hiveY);
          }
 
          //telemetry
-         panelsTelemetry.addData("x: ", pose.x());
-         panelsTelemetry.addData("y: ", pose.y());
-         panelsTelemetry.addData("heading: ", Math.toDegrees(pose.heading()));
-         panelsTelemetry.addData("angle: ", angle);
-         panelsTelemetry.addData("turret ramp time (s): ", turretAtTarget ? turretRampTime : "ramping...");
+         panelsTelemetry.addData("x", pose.x());
+         panelsTelemetry.addData("y", pose.y());
+         panelsTelemetry.addData("heading", Math.toDegrees(pose.heading()));
+         panelsTelemetry.addData("angle", angle);
+         panelsTelemetry.addData("turret ramp time (s)", turretAtTarget ? turretRampTime : "ramping...");
          panelsTelemetry.addData("ramp angle", rampPos);
-         panelsTelemetry.addData("turretSpeed: ", turretSpeed);
-         panelsTelemetry.addData("viteza tureta: ", turret.getVelocity());
-         panelsTelemetry.addData("turret power: ", turret.getPower());
-         panelsTelemetry.addData("turretState: ", turretState);
-         panelsTelemetry.addData("TurretPos: ", turretPos);
-         panelsTelemetry.addData("dist: ", dist);
+         panelsTelemetry.addData("turretSpeed", turretSpeed);
+         panelsTelemetry.addData("viteza tureta", turret.getVelocity());
+         panelsTelemetry.addData("turretState", turretState);
+         panelsTelemetry.addData("TurretPos", turretPos);
+         panelsTelemetry.addData("dist", dist);
          panelsTelemetry.update(telemetry);
       }
    }
