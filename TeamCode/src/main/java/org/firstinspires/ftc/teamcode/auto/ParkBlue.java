@@ -22,47 +22,50 @@ import org.firstinspires.ftc.teamcode.subsystems.LopataSubsystem;
 public class ParkBlue extends LinearOpMode {
    private Follower follower;
    private LopataSubsystem lopata;
-   
+
    private final PoseFactory poseFactory = PoseFactory.degrees().mirrorX(70.75);
-   
+
    private final Pose start = poseFactory.of(132.455, 10.4865, 90);
    private final Pose forwardEnd = poseFactory.of(132.455, 18.1324, 90);
-   
+
    public Command autoRoutine() {
       return sequential(
-         follow(follower, forward())
+              follow(follower, forward())
       );
    }
-   
+
    @Override
    public void runOpMode() {
       lopata = new LopataSubsystem(hardwareMap);
-      
+
       Scheduler.reset();
-      
+
       follower = Constants.create(hardwareMap);
       follower.setPose(start);
       follower.update();
-      
+
       waitForStart();
       if (isStopRequested()) return;
-      
+
       schedule(autoRoutine());
-      
+
       while (opModeIsActive()) {
          lopata.raise();
-         
+
+         follower.update();
+
          CommandScheduler.getInstance().run();
-         PoseStorage.pose = follower.pose();
+         if (opModeIsActive())
+            PoseStorage.pose = follower.pose();
          Scheduler.execute();
-         
+
          telemetry.addData("x", follower.pose().x());
          telemetry.addData("y", follower.pose().y());
          telemetry.addData("heading", follower.pose().heading());
          telemetry.update();
       }
    }
-   
+
    public Path forward() {
       return Paths.line(start, forwardEnd).linear(start, forwardEnd);
    }
